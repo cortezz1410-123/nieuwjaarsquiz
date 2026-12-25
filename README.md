@@ -54,7 +54,7 @@ Doe dit niet tijdens een quiz. Bewaar de leesbare vragen nooit op GitHub.
 | `open` | `q`, `show` en `acc` (lijst juiste antwoorden), `num` (een getal) of `all` (lijst van onderdelen, elk met zijn juiste antwoorden) |
 | `tie` (schiftingsvraag) | `q`, `num`, `show` |
 | `act` (doe-ronde) | geen vragen, wel `items` met `id`, `label` en `max` |
-| `fam` (familieronde) | geen vragen, wel `prompts` met `id` en `q` |
+| `fam` (vriendenronde) | geen vragen, wel `prompts` met `id` en `q` |
 
 Extra velden: `img` (foto), `pts` (punten), `dbt` (antwoorden die de jury moet beoordelen) en `res: true` (reservevraag, valt weg bij 'Kort spelen'). Elk `id` komt maar één keer voor.
 

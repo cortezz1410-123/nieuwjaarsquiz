@@ -36,7 +36,7 @@ function check(quiz) {
     if (!r.title) out.push(`${R}: 'title' ontbreekt.`);
     if (!KINDS.includes(r.kind)) { out.push(`${R}: 'kind' moet een van deze zijn: ${KINDS.join(', ')}.`); return; }
     if (r.kind === 'act') { if (!Array.isArray(r.items) || !r.items.length) out.push(`${R}: 'items' ontbreekt.`); else for (const it of r.items) if (!it.id || !it.label || !(it.max > 0)) out.push(`${R}: elk item heeft 'id', 'label' en 'max' nodig.`); return; }
-    if (r.kind === 'fam') { if (!Array.isArray(r.prompts) || !r.prompts.length || r.prompts.some(p => !p.id || !p.q)) out.push(`${R}: elke familievraag in 'prompts' heeft 'id' en 'q' nodig.`); return; }
+    if (r.kind === 'fam') { if (!Array.isArray(r.prompts) || !r.prompts.length || r.prompts.some(p => !p.id || !p.q)) out.push(`${R}: elke vriendenvraag in 'prompts' heeft 'id' en 'q' nodig.`); return; }
     if (!Array.isArray(r.questions) || !r.questions.length) { out.push(`${R}: 'questions' ontbreekt.`); return; }
     r.questions.forEach((q, k) => {
       const Q = `${R}, vraag ${k + 1}`;
