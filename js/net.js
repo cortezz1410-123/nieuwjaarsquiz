@@ -797,7 +797,7 @@ window.kqInvite = function () {
 };
 window.kqTvJoin = function () {
   if (!room) return '';
-  return `<div class="kq-tvjoin"><p>Scan en speel mee</p><div class="kq-qr">${qr(teamLink())}</div><p>of surf naar <b class="kq-url">${esc(pageBase().replace(/^https?:\/\//, ''))}</b> en typ</p><p class="kq-bigcode">${esc(fmtCode(room.code))}</p></div>`;
+  return `<div class="kq-tvjoin"><p>Scan en speel mee</p><div class="kq-qr">${qr(teamLink())}</div><p>of surf naar <b class="kq-url" data-box="u"><span>${esc(pageBase().replace(/^https?:\/\//, ''))}</span></b> en typ</p><p class="kq-bigcode">${esc(fmtCode(room.code))}</p></div>`;
 };
 
 document.addEventListener('click', async e => {

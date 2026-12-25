@@ -289,13 +289,14 @@ table.sc td.tot{font-size:20px;font-weight:700;color:var(--gold)}
 .v-lobby{grid-template:minmax(0,1fr) auto/minmax(0,1fr) auto}
 .lob{align-self:center;padding-top:calc(3*var(--u))}
 .v-lobby .val{-webkit-mask:linear-gradient(#000 0 7%,transparent 15%),linear-gradient(90deg,transparent 58%,#000 64%);mask:linear-gradient(#000 0 7%,transparent 15%),linear-gradient(90deg,transparent 58%,#000 64%)}
-.v-lobby .title{font-size:calc(5.6*var(--u));line-height:1.05;text-align:left;margin:0}
+.v-lobby .title{font-size:calc(5.3*var(--u));line-height:1.05;text-align:left;margin:0}
 .jaar{font-family:var(--show);font-size:calc(20*var(--u));line-height:1;letter-spacing:.01em;background:url(../gala/goud.webp) 0 0/calc(19*var(--u));-webkit-background-clip:text;background-clip:text;color:transparent;margin:.02em 0 .08em}
 .v-lobby .tvsub{font-size:calc(2.2*var(--u));max-width:24em;color:var(--creme)}
 .v-lobby .bar{padding-right:calc(16*var(--u))}
 .kq-tvjoin{align-self:center;width:calc(37*var(--u));text-align:center;padding:calc(2.4*var(--u)) calc(2.4*var(--u)) calc(2*var(--u));font-size:calc(2.1*var(--u));line-height:1.25}
 .kq-tvjoin .kq-qr{width:calc(19*var(--u));margin:calc(1.1*var(--u)) auto;padding:0;background:none}
-.kq-url{display:block;font-size:calc(1.65*var(--u));font-weight:700;overflow-wrap:anywhere}
+.kq-url{display:block;margin-inline:calc(-.6*var(--u));font-size:calc(calc(2.1*var(--u))*var(--fit-u,1));font-weight:700}
+.kq-url span{display:block;white-space:nowrap}
 .kq-bigcode{font-family:var(--show);font-size:calc(6.6*var(--u));line-height:1.05;white-space:nowrap}
 .kq-tvjoin::before,.plaat::before,.rpts::before{inset:calc(.9*var(--u));border-width:max(2px,calc(.18*var(--u)))}
 
