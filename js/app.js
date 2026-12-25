@@ -14,6 +14,7 @@ let busy = false, firedKey = '', timerPref = 45, autoPref = true;
 try { const v = localStorage.getItem('nj-timer'); if (v != null && !isNaN(Number(v))) timerPref = Number(v); } catch (e) {}
 try { autoPref = localStorage.getItem('nj-auto') !== '0'; } catch (e) {}
 const TIMERS = [0, 20, 30, 45, 60];
+const ART = window.kqArt; /* the drawings, from thema.js */
 
 /* ---------- timer ---------- */
 const left = t => t ? Math.max(0, Math.ceil((t.end - kqNow()) / 1000)) : null;
@@ -24,12 +25,12 @@ function timerHTML(t) {
   return `<span class="timer${l <= 5 ? ' low' : ''}" data-timer>${l > 0 ? l + ' s' : 'Tijd!'}</span>`;
 }
 
-/* The candle burns down with the timer: upright on tv, lying down on a phone. */
+/* The clock is a glass of champagne that runs empty with the timer (--f). On tv two glasses toast at true or false. */
 const burnt = t => Math.max(0, Math.min(1, (t.end - nowT()) / 1000 / (t.secs || 1)));
-function candleHTML(t, lying) {
+function clockHTML(t, two) {
   if (!t) return '';
   const l = left(t);
-  return `<div class="candle${lying ? ' lying' : ''}${l <= 5 ? ' low' : ''}${l <= 0 ? ' out' : ''}" data-candle style="--f:${burnt(t).toFixed(3)}"><div class="wick"><i class="wax"></i><i class="flame"></i></div><b data-timer class="${l <= 5 ? 'low' : ''}">${l > 0 ? l + ' s' : 'Tijd!'}</b></div>`;
+  return `<div class="klok${two ? ' twee' : ''}${l <= 5 ? ' low' : ''}${l <= 0 ? ' out' : ''}" data-clock style="--f:${burnt(t).toFixed(3)}">${ART.flute()}${two ? ART.stars() + ART.flute('donker') : ''}<b data-timer="kort" class="${l <= 5 ? 'low' : ''}">${l > 0 ? l : 'Tijd!'}</b></div>`;
 }
 
 /* ---------- helpers ---------- */
@@ -102,9 +103,7 @@ const tName = id => {
 const nameTaken = (n, but) => Object.keys(S.teams).some(x => x !== but && normF(S.teams[x].name) === normF(n));
 const emojiTaken = (e, but) => Object.keys(S.teams).some(x => x !== but && S.teams[x].emoji === e);
 const isPaper = id => !!S.teams[id]?.paper;
-const paperOf = i => 'p' + (((i % 8) + 8) % 8);
-const teamPaper = id => paperOf(teamIds().indexOf(id));
-const tagHTML = (id, cls = '', extra = '', style = '') => `<span class="tchip ${cls}" data-k="tag-${esc(id)}"${style ? ` style="${style}"` : ''}><span class="te">${esc(S.teams[id]?.emoji || '🎉')}</span><span>${esc(tName(id))}</span>${extra}</span>`;
+const tagHTML = (id, cls = '', extra = '', style = '') => `<span class="tchip ${cls}" data-k="tag-${esc(id)}"${style ? ` style="${style}"` : ''}>${ART.glass({e: esc(S.teams[id]?.emoji || '🎉')})}<span class="tn">${esc(tName(id))}</span>${extra}</span>`;
 const freeEmoji = () => { const used = new Set(Object.values(S.teams).map(t => t.emoji)); return EMOJIS.find(e => !used.has(e)) || EMOJIS[0]; };
 const tLabel = id => `<span class="tl"><span class="te">${esc(S.teams[id]?.emoji || '🎉')}</span><span>${esc(tName(id))}</span></span>`;
 function fmtV(kind, opts, v) {
@@ -827,10 +826,6 @@ function modeBar(label) {
 const hashStr = t => { let h = 7; for (const ch of String(t)) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h; };
 const pickBy = (k, arr) => arr[hashStr(k) % arr.length];
 const STAMPS = ['Pennen neer! ✋', 'Rien ne va plus! 🎰', 'Gesloten! 🔒', 'Te laat is te laat! ⏰', 'Klaar is Kees! 🧀', 'Stop! Handen omhoog! 🙌'];
-const ALLIN = ['Iedereen heeft geantwoord! 🏃', 'Alle antwoorden zijn binnen! 📬', 'Sneller dan een vuurpijl! 🚀'];
-function snowHTML() {
-  return `<div class="snow" aria-hidden="true">${Array.from({length: 22}, (_, i) => `<span style="left:${(i * 47) % 100}%;font-size:${12 + (i * 7) % 18}px;animation-duration:${9 + (i * 5) % 9}s;animation-delay:-${(i * 3) % 11}s">${'✦✧★'[i % 3]}</span>`).join('')}</div>`;
-}
 function emojiSpans(e) {
   let parts;
   try { parts = [...new Intl.Segmenter('nl', {granularity: 'grapheme'}).segment(e)].map(x => x.segment); } catch (err) { parts = [e]; }
@@ -916,7 +911,7 @@ function boardHTML(title) {
   if (!rows.length) return `<div class="card"><h2>${esc(title)}</h2><p class="empty" style="margin-top:8px">Nog geen teams.</p></div>`;
   const max = Math.max(1, ...rows.map(x => x.total));
   return `<div class="card"><h2>${esc(title)}</h2><div class="tbl-board">${rows.map((x, i) => `
-    <div class="brow ${teamPaper(x.id)}${x.id === me && mode === 'team' ? ' me' : ''}"><span class="rk">${rankOf(rows, i)}</span>${tLabel(x.id)}<span class="pt">${x.total}</span>
+    <div class="brow${x.id === me && mode === 'team' ? ' me' : ''}"><span class="rk">${rankOf(rows, i)}</span>${tLabel(x.id)}<span class="pt">${x.total}</span>
     <div class="barbg"><div class="barfg" style="width:${Math.round(100 * x.total / max)}%"></div></div></div>`).join('')}</div></div>`;
 }
 
@@ -930,7 +925,7 @@ function tieNote(rows, i) {
   return rows.some((y, j) => j !== i && y.total === x.total) && x.tie != null ? `schiftingsvraag: ${x.tie} ernaast` : '';
 }
 function confetti() {
-  return `<div class="confetti" aria-hidden="true">${Array.from({length: 48}, (_, i) => `<span class="${paperOf(i % 7)}" style="left:${(i * 37) % 100}%;animation-delay:${(i % 9) * 0.4}s;animation-duration:${3.2 + (i % 5) * 0.7}s"></span>`).join('')}</div>`;
+  return `<div class="confetti" aria-hidden="true">${Array.from({length: 48}, (_, i) => `<span class="c${i % 4}" style="left:${(i * 37) % 100}%;animation-delay:${(i % 9) * 0.4}s;animation-duration:${3.2 + (i % 5) * 0.7}s"></span>`).join('')}</div>`;
 }
 function revealCard(s) {
   const R_ = revealState(s);
@@ -940,7 +935,7 @@ function revealCard(s) {
   return `<div class="card"><h2>${msg}</h2>
     ${mine >= 0 && R_.shown(mine) ? `<p class="winner">Jullie eindigen op ${R_.rows.some((x, i) => i !== mine && rankOf(R_.rows, i) === rankOf(R_.rows, mine)) ? 'een gedeelde plaats' : 'plaats'} ${rankOf(R_.rows, mine)}!</p>` : ''}
     <div class="tbl-board">${R_.rows.map((x, i) => R_.shown(i) ? `
-      <div class="brow fx-flip ${teamPaper(x.id)}${x.id === me ? ' me' : ''}" data-k="rv-${esc(x.id)}"><span class="rk">${rankOf(R_.rows, i)}</span><span>${tLabel(x.id)}${tieNote(R_.rows, i) ? `<br><small class="muted">${tieNote(R_.rows, i)}</small>` : ''}</span><span class="pt">${x.total}</span>
+      <div class="brow fx-flip${x.id === me ? ' me' : ''}" data-k="rv-${esc(x.id)}"><span class="rk">${rankOf(R_.rows, i)}</span><span>${tLabel(x.id)}${tieNote(R_.rows, i) ? `<br><small class="muted">${tieNote(R_.rows, i)}</small>` : ''}</span><span class="pt">${x.total}</span>
       <div class="barbg"><div class="barfg" style="width:${Math.round(100 * x.total / max)}%"></div></div></div>` : `
       <div class="brow hidrow" data-k="h-${i}"><span class="rk">${i + 1}</span><span class="tl">???</span><span class="pt muted">?</span></div>`).join('')}</div>
     ${R_.done ? '<p class="muted big" style="margin-top:14px">Bedankt om mee te spelen en een gelukkig nieuwjaar!</p>' : ''}</div>${R_.done ? confetti() : ''}`;
@@ -953,38 +948,37 @@ function photoCard(s) {
   if (!revealState(s).done) return '';
   const ok = photo && photo.sig === photoSig(s);
   return `<div class="card" data-k="photo"><h2>Een aandenken</h2>${ok ? `<img class="keep" src="${photo.url}" alt="Eindstand van de nieuwjaarsquiz"><div class="ctrl"><button class="btn" data-act="photo-save">${photo.share ? 'Delen of bewaren' : 'Afbeelding bewaren'}</button></div>`
-    : `<p class="muted" style="margin-top:8px">${photo?.fail ? 'De afbeelding maken lukte niet. Probeer het opnieuw.' : 'Bewaar de eindstand als afbeelding, bijvoorbeeld voor de familiechat.'}</p><div class="ctrl"><button class="btn" data-act="photo"${photoBusy ? ' disabled' : ''}>${photoBusy ? 'Even geduld…' : 'Afbeelding maken'}</button></div>`}</div>`;
+    : `<p class="muted" style="margin-top:8px">${photo?.fail ? 'De afbeelding maken lukte niet. Probeer het opnieuw.' : 'Bewaar de eindstand als afbeelding, bijvoorbeeld voor de groepschat.'}</p><div class="ctrl"><button class="btn" data-act="photo"${photoBusy ? ' disabled' : ''}>${photoBusy ? 'Even geduld…' : 'Afbeelding maken'}</button></div>`}</div>`;
 }
 async function makePhoto() {
   if (photoBusy) return;
   photoBusy = true; sched();
   const s = st(), sig = photoSig(s), rows = boardRows(), W = 1080, H = 1350;
   try {
-    await Promise.all(['400 90px Shrikhand', '700 40px Rubik', '800 40px Rubik'].map(f => document.fonts.load(f))).catch(() => {});
+    await Promise.all(['400 90px Limelight', '700 40px Jost'].map(f => document.fonts.load(f))).catch(() => {});
     const c = document.createElement('canvas'); c.width = W; c.height = H;
     const g = c.getContext('2d'), fit = (t, max, size, font) => { do g.font = font.replace('#', size); while (g.measureText(t).width > max && (size -= 2) > 20); return size; };
     const cut = (t, max) => { if (g.measureText(t).width <= max) return t; while (t && g.measureText(t + '…').width > max) t = [...t].slice(0, -1).join(''); return t + '…'; };
     const box = (x, y, w, h, r, col) => { g.fillStyle = col; g.beginPath(); g.roundRect ? g.roundRect(x, y, w, h, r) : g.rect(x, y, w, h); g.fill(); };
-    g.fillStyle = '#8F1138'; g.fillRect(0, 0, W, H);
-    g.fillStyle = 'rgba(255,255,255,.16)'; for (let i = 0; i < 46; i++) { g.beginPath(); g.arc((i * 397) % W, (i * 211) % 1080, 3 + i % 5, 0, 7); g.fill(); }
+    g.fillStyle = '#17130F'; g.fillRect(0, 0, W, H);
+    for (let i = 0; i < 420; i++) { const x = (i * 397.3) % W, y = Math.pow(((i * 211.7) % 1000) / 1000, 3) * 620, z = 3 + i % 6; if (y > 58 && y < 262 && x > 60 && x < W - 60) continue; g.save(); g.translate(x, y); g.rotate(i); g.fillStyle = ['#F6DFA6', '#D9AC55', '#B9832F', '#EDB6A4'][i % 4]; g.fillRect(-z / 2, -z / 3, z, z / 1.5); g.restore(); }
     g.textAlign = 'center'; g.textBaseline = 'middle';
     const d = new Date(nowT()), year = d.getFullYear() + (d.getMonth() > 8 ? 1 : 0);
-    g.fillStyle = '#FFE0B0'; g.font = '700 38px Rubik, sans-serif'; g.fillText('De Grote Familie Nieuwjaarsquiz ' + year, W / 2, 92);
+    g.fillStyle = '#F6DDA4'; g.font = '700 38px Jost, sans-serif'; g.fillText('De Grote Vrienden Nieuwjaarsquiz ' + year, W / 2, 92);
     const w = rows.filter((x, i) => rankOf(rows, i) === 1).map(x => tName(x.id)), win = `${listNames(w)} ${w.length > 1 ? 'winnen samen' : 'wint'}!`;
-    g.fillStyle = '#fff'; fit(win, W - 120, 92, '400 #px Shrikhand, serif'); g.fillText(cut(win, W - 120), W / 2, 196);
+    g.fillStyle = '#FFF8E7'; fit(win, W - 140, 92, '400 #px Limelight, serif'); g.fillText(cut(win, W - 120), W / 2, 196);
     const show = rows.slice(0, 8), h = Math.min(156, Math.floor(740 / show.length) - 16);
     show.forEach((x, i) => {
       const y = 300 + i * (h + 16), rk = rankOf(rows, i), z = Math.min(46, h * .44), m = y + h / 2;
-      box(80, y, W - 160, h, 24, '#fff'); box(80, y, h, h, 24, rk === 1 ? '#FFC531' : '#FFE3EC');
-      g.fillStyle = '#3A0618'; g.textAlign = 'center'; g.font = `800 ${z}px Rubik, sans-serif`; g.fillText(rk, 80 + h / 2, m);
+      box(80, y, W - 160, h, 0, '#FFF8E7'); box(80, y, h, h, 0, rk === 1 ? '#EDC265' : '#F6DDA4');
+      g.fillStyle = '#17130F'; g.textAlign = 'center'; g.font = `400 ${z * 1.3}px Limelight, serif`; g.fillText(rk, 80 + h / 2, m); g.font = `700 ${z}px Jost, sans-serif`;
       g.textAlign = 'right'; const p = ptsWord(x.total); g.fillText(p, W - 112, m); const pw = g.measureText(p).width;
-      g.textAlign = 'left'; const t = `${S.teams[x.id]?.emoji || '🎉'} ${tName(x.id)}`, room = W - 160 - h - pw - 84; fit(t, room, z, '800 #px Rubik, sans-serif'); g.fillText(cut(t, room), 80 + h + 28, m);
+      g.textAlign = 'left'; const t = `${S.teams[x.id]?.emoji || '🎉'} ${tName(x.id)}`, room = W - 160 - h - pw - 84; fit(t, room, z, '700 #px Jost, sans-serif'); g.fillText(cut(t, room), 80 + h + 28, m);
     });
-    if (rows.length > 8) { g.fillStyle = '#fff'; g.textAlign = 'center'; g.font = '700 32px Rubik, sans-serif'; g.fillText(`en nog ${rows.length - 8} teams`, W / 2, 1066); }
+    if (rows.length > 8) { g.fillStyle = '#FFF8E7'; g.textAlign = 'center'; g.font = '700 32px Jost, sans-serif'; g.fillText(`en nog ${rows.length - 8} teams`, W / 2, 1066); }
     const mine = mode === 'team' && s.awards ? [...(s.awards.list || []), ...(s.awards.extra || [])].find(a => a.w.includes(me)) : null;
-    if (mine) { const t = `${mine.ic} Award voor ${tName(me)}: ${mine.t}`; g.fillStyle = '#FFE0B0'; g.textAlign = 'center'; fit(t, W - 140, 36, '700 #px Rubik, sans-serif'); g.fillText(cut(t, W - 140), W / 2, rows.length > 8 ? 1112 : 1086); }
-    const svg = (window.kqScene?.('finale') || '').replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="203" ');
-    if (svg) await new Promise(ok => { const im = new Image(); im.onload = () => { g.drawImage(im, 0, H - 203, W, 203); ok(); }; im.onerror = ok; im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); });
+    if (mine) { const t = `${mine.ic} Award voor ${tName(me)}: ${mine.t}`; g.fillStyle = '#F6DDA4'; g.textAlign = 'center'; fit(t, W - 140, 36, '700 #px Jost, sans-serif'); g.fillText(cut(t, W - 140), W / 2, rows.length > 8 ? 1112 : 1086); }
+    await new Promise(ok => { const im = new Image(); im.onload = () => { g.drawImage(im, 0, H - 196, W, 180); ok(); }; im.onerror = ok; im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(ART.band()); });
     const blob = await new Promise(ok => c.toBlob(ok, 'image/png')); if (!blob) throw new Error('leeg');
     const file = new File([blob], `nieuwjaarsquiz-${year}.png`, {type: 'image/png'});
     if (photo?.url) URL.revokeObjectURL(photo.url);
@@ -1076,7 +1070,7 @@ function joinView(t) {
   if (drafts.name == null && !t && !owner) try { drafts.name = localStorage.getItem('nj-team-last') || ''; } catch (e) {}
   const name = drafts.name ?? t?.name ?? '';
   const em = drafts.emoji ?? t?.emoji ?? freeEmoji();
-  return `<div class="wrap">${t ? '' : '<h1 class="title"><span>De Grote Familie</span> <span>Nieuwjaarsquiz</span></h1>'}<div class="card"><h2>${t ? 'Teamnaam wijzigen' : 'Doe mee!'}</h2>
+  return `<div class="wrap${t ? '' : ' strooi'}">${t ? '' : '<h1 class="title"><span>De Grote Vrienden</span> <span>Nieuwjaarsquiz</span></h1>'}<div class="card"><h2>${t ? 'Teamnaam wijzigen' : 'Doe mee!'}</h2>
   <p class="muted" style="margin-top:8px">Eén gsm per team. Kies een naam en een feesticoon.</p>
   <form class="stack" data-form="join" style="margin-top:16px">
     <label for="tname" style="font-weight:800">Teamnaam</label>
@@ -1160,28 +1154,29 @@ function teamActivity(pub) {
     <p class="big" style="margin-top:14px" data-live="actpts">Jullie punten in deze ronde: <b>${mine}</b></p></div>`;
 }
 function teamQuestion(s, pub) {
-  const qid = s.qid, saved = S.my?.[qid]?.v, kind = pub.kind;
+  const qid = s.qid, saved = S.my?.[qid]?.v, kind = pub.kind, form = formOf(pub);
   if (s.sol && !s.open) return teamOne(s.sol, 0);
   let head = `<div class="qhead"><span class="eyebrow">Vraag ${esc(pub.num)} van ${esc(pub.total)}</span>${pub.sub === '369' ? `<span class="pill${pub.pts > 1 ? ' gold' : ''}">${pub.pts > 1 ? '3 punten' : '1 punt'}</span>` : ''}</div>`;
+  if (pub.sub === '369') head += `<div class="glazen" aria-hidden="true">${Array.from({length: pub.total || 0}, (_, i) => ART.glass({v: i < pub.num ? .9 : 0, cls: ((i + 1) % 3 ? '' : 'roze') + (i + 1 === pub.num ? ' nu' : '')})).join('')}</div>`;
   let q = pub.e ? `<p class="qemoji">${esc(pub.e)}</p><p class="muted" style="text-align:center;font-weight:800">${esc(pub.hint)}</p>` : `<p class="qtext">${esc(pub.q)}</p>`;
   const mine = !!pub.quote && normF(S.my?.fam?.[pub.fam]) === normF(pub.quote);
   if (pub.quote) q = `<p class="muted" style="font-weight:800">${esc(pub.q)}</p><p class="qquote">“${esc(pub.quote)}”</p><p class="muted">Welk team schreef dit?</p>`;
-  if (mine && s.open && !timeUp(s)) return `<div class="card fx-up" data-k="tq-${esc(qid)}">${head}${q}<div class="joker"><h3>🤫 Dit is jullie antwoord!</h3><p class="big" style="margin-top:6px">Hou je pokerface en kijk onschuldig rond. Raadt niemand het, dan krijgen jullie 2 bonuspunten.</p></div></div>`;
+  if (mine && s.open && !timeUp(s)) return `<div class="card vr fx-up" data-k="tq-${esc(qid)}">${head}${q}<div class="joker"><h3>🤫 Dit is jullie antwoord!</h3><p class="big" style="margin-top:6px">Hou je pokerface en kijk onschuldig rond. Raadt niemand het, dan krijgen jullie 2 bonuspunten.</p></div></div>`;
   if (kind === 'tie') head = `<div class="qhead"><span class="eyebrow">Schiftingsvraag</span></div>`;
-  if (s.open) head += `<div class="clk" data-live="clk" data-sig="${s.timer?.end || 0}">${candleHTML(s.timer, true)}</div>`;
+  if (s.open) head += `<div class="clk" data-live="clk" data-sig="${s.timer?.end || 0}">${clockHTML(s.timer)}</div>`;
   if (!s.open || timeUp(s)) {
-    return `<div class="card fx-shake" data-k="tc-${esc(qid)}">${head}${q}<div class="joker"><h3>${s.open ? 'De tijd is om! ⏰' : pickBy(qid, STAMPS)}</h3><p class="big" style="margin-top:6px">${mine ? '🤫 Dit was jullie eigen antwoord.' : saved != null && saved !== '' ? `Jullie antwoord: <b>${esc(fmtV(kind, pub.opts, saved))}</b>` : '<span class="muted">Jullie gaven geen antwoord.</span>'}</p>${!mine && saved != null && saved !== '' && !s.open ? lateNote(qid, saved) : ''}<p class="muted" style="margin-top:6px">Wacht op de volgende vraag.</p></div></div>`;
+    return `<div class="card vr fx-shake" data-k="tc-${esc(qid)}">${head}${q}<div class="joker"><h3>${s.open ? 'De tijd is om! ⏰' : pickBy(qid, STAMPS)}</h3><p class="big" style="margin-top:6px">${mine ? '🤫 Dit was jullie eigen antwoord.' : saved != null && saved !== '' ? `Jullie antwoord: <b>${esc(fmtV(kind, pub.opts, saved))}</b>` : '<span class="muted">Jullie gaven geen antwoord.</span>'}</p>${!mine && saved != null && saved !== '' && !s.open ? lateNote(qid, saved) : ''}<p class="muted" style="margin-top:6px">Wacht op de volgende vraag.</p></div></div>`;
   }
   let input = '';
-  if (kind === 'mc') input = `<div class="opts${saved != null ? ' picked' : ''}">${(pub.opts || []).map((o, i) => `<button class="opt gift ${paperOf(i)}" data-act="mc" data-v="${i}" aria-pressed="${sameV(saved, i)}"><span class="lt">${LET[i]}</span><span>${esc(o)}</span><i class="bow"></i></button>`).join('')}</div>`;
-  else if (kind === 'tf') input = `<div class="opts${saved != null ? ' picked' : ''}"><button class="opt gift p0" data-act="tf" data-v="1" aria-pressed="${saved === true}"><span class="lt">✓</span><span>Waar</span><i class="bow"></i></button><button class="opt gift p2" data-act="tf" data-v="0" aria-pressed="${saved === false}"><span class="lt">✗</span><span>Niet waar</span><i class="bow"></i></button></div>`;
+  if (kind === 'mc') input = `<div class="opts${saved != null ? ' picked' : ''}">${(pub.opts || []).map((o, i) => `<button class="opt" data-act="mc" data-v="${i}" aria-pressed="${sameV(saved, i)}">${form === 'masker' ? ART.mask(i) : form === 'coupe' ? ART.glass({t: LET[i]}) : ''}${form === 'coupe' ? '' : `<i class="lt">${LET[i]}</i>`}<span>${esc(o)}</span></button>`).join('')}</div>`;
+  else if (kind === 'tf') input = `<div class="opts tf${saved != null ? ' picked' : ''}"><button class="opt ja" data-act="tf" data-v="1" aria-pressed="${saved === true}">${ART.flute()}<span>Waar</span></button><button class="opt nee" data-act="tf" data-v="0" aria-pressed="${saved === false}">${ART.flute('donker')}<span>Niet waar</span></button></div>`;
   else {
     const val = drafts[qid] ?? (saved != null ? String(saved) : '');
     input = `<form class="ansform" data-form="ans"><label for="ans-${esc(qid)}" style="font-weight:800">${kind === 'tie' ? 'Jullie getal' : 'Jullie antwoord'}</label>
       <input id="ans-${esc(qid)}" data-qid="${esc(qid)}" data-kind="${esc(kind)}" value="${esc(val)}" maxlength="120" autocomplete="off" ${kind === 'tie' ? 'inputmode="decimal" placeholder="Bijvoorbeeld 85"' : 'placeholder="Typ hier"'}>
       <button class="btn wide" type="submit">Antwoord versturen</button></form>`;
   }
-  return `<div class="card fx-up" data-k="tq-${esc(qid)}">${head}${q}${input}<p class="status" data-live="status">${statusText(qid, kind, saved)}</p><p class="note">Je kan je antwoord wijzigen tot de jury de vraag sluit.</p></div>`;
+  return `<div class="card vr f-${form} fx-up" data-k="tq-${esc(qid)}">${head}${q}${input}<p class="status" data-live="status">${statusText(qid, kind, saved)}</p><p class="note">Je kan je antwoord wijzigen tot de jury de vraag sluit.</p></div>`;
 }
 /* 'Saved' is only true once a server confirmed it. */
 const isSent = key => !window.kqSent || !S.my?.[key] || sameV(window.kqSent('answers/' + me)?.[key], S.my[key]);
@@ -1207,10 +1202,10 @@ function lateNote(qid, saved) {
 /* One solution at a time: the phone waits for the tv and then shows only how this team did. */
 function teamOne(rev, i) {
   const it = rev.items[i], e = S.book?.q?.[it.id]?.[me], ok = effOk(e), own = it.owners?.includes(me);
-  const [cls, word, sub] = own ? (it.fooled ? ['p1', 'Niemand raadde het!', '+2 punten voor jullie pokerface'] : ['p7', 'Dit schreven jullie zelf', ''])
-    : !e ? ['p7', 'Geen antwoord', ''] : ok === true ? ['p1', 'Juist!', `+${it.pts} ${it.pts === 1 ? 'punt' : 'punten'}`] : ok === false ? ['p7', 'Helaas, fout', ''] : ['p3', 'De jury twijfelt nog', ''];
+  const [cls, word, sub] = own ? (it.fooled ? ['goed', 'Niemand raadde het!', '+2 punten voor jullie pokerface'] : ['zelf', 'Dit schreven jullie zelf', ''])
+    : !e ? ['leeg', 'Geen antwoord', ''] : ok === true ? ['goed', 'Juist!', `+${it.pts} ${it.pts === 1 ? 'punt' : 'punten'}`] : ok === false ? ['leeg', 'Helaas, fout', ''] : ['zelf', 'De jury twijfelt nog', ''];
   return `<div class="card one" data-k="one-${esc(it.id)}"><p class="muted">Vraag ${it.num}</p><p class="qtext">${esc(it.quote ? '“' + it.quote + '”' : (it.e || it.q))}</p>
-    <div class="verdict gift ${cls}"><p class="vw">${word}</p>${sub ? `<p>${sub}</p>` : ''}</div>
+    <div class="verdict ${cls}">${ART.glass({b: 1})}<p class="vw">${word}</p>${sub ? `<p>${sub}</p>` : ''}</div>
     <div class="after">${e && !own ? `<p>Jullie antwoord: <b>${esc(fmtV(rev.kind, it.opts, e.v) || '(op papier)')}</b></p>` : ''}<p>Juiste antwoord: <b class="ok">${esc(it.show)}</b></p></div></div>`;
 }
 function teamResults(s) {
@@ -1443,49 +1438,75 @@ function juryScores() {
 }
 
 /* --- tv view --- */
-const tvTop = (l, right = '') => `<div class="tvtop"><span class="tvey">${l}</span>${right ? `<span class="row">${right}</span>` : ''}</div>`;
+/* Every round has its own layout on tv; the kind of question decides what the answers look like:
+   coupe (glasses on a tray), bord (plates), masker (masks), klink (two sides toasting), and for typed answers
+   doek (theatre curtain), toren (champagne tower), fles (popping bottle) or kaart (menu card). */
+function formOf(pub) {
+  const t = themeOf(pub);
+  if (pub.kind === 'tie') return 'fles';
+  if (pub.kind === 'tf') return 'klink';
+  if (pub.kind === 'mc') return pub.sub === 'fam' ? 'masker' : t === 'tafel' ? 'bord' : 'coupe';
+  if (t === 'toren' && pub.total >= 6 && pub.total <= 21) return 'toren';
+  return t === 'theater' ? 'doek' : 'kaart';
+}
+const FULL = new Set(['klink', 'doek', 'fles']); /* the teams stand on a dark strip */
 const actPoints = (pub, id) => (pub.items || []).reduce((n, it) => n + Number(S.book?.act?.[pub.round]?.[it.id]?.[id] || 0), 0);
 const ptsWord = n => `${n} ${n === 1 ? 'punt' : 'punten'}`;
+const barHTML = inner => `<div class="tchips bar">${inner}</div>`;
+const fitBox = (group, cls, inner, k = '') => `<div class="${cls}" data-box="${group}"${k ? ` data-k="${k}"` : ''}><div>${inner}</div></div>`;
 function tvView() {
   const s = st(), pub = s.pub || {}, ids = teamIds();
   const ctrl = owner ? `<div class="tvctrl"><button data-act="snd" aria-pressed="${snd.on}">${!snd.on ? '🔈 Geluid uit' : snd.ctx?.state === 'running' ? '🔊 Geluid aan' : '🔈 Klik voor geluid'}</button><button data-act="mode" data-v="jury">Jury</button></div>` : '';
   let cls = '', inner = '';
-  if (s.board && s.phase !== 'end') { cls = 'v-board'; inner = tvTop('Tussenstand') + tvBoard(boardRows()); }
-  else if (s.pause) { cls = 'v-intro'; inner = `<div class="biglabel" data-k="pause"><span class="em" style="margin-top:.3em">☕</span><h1>Even pauze</h1><p>We spelen zo verder.</p></div>${scene(pub)}`; }
+  if (s.board && s.phase !== 'end') { cls = 'v-board'; inner = `<h1 class="kop">Tussenstand</h1>` + tvBoard(boardRows()); }
+  else if (s.pause) { cls = 'v-intro still'; inner = `<div class="intro-t" data-k="pause"><h1>Even pauze</h1><p class="ds">Tijd om de glazen bij te vullen. We spelen zo verder.</p></div>${scene(pub)}`; }
   else if (!S.state || s.phase === 'lobby') { cls = 'v-lobby'; inner = tvLobby(ids); }
   else if (s.phase === 'end' && s.awards) { cls = 'v-awards'; inner = tvAwards(s.awards) + confetti(); }
   else if (s.phase === 'end') { cls = 'v-end'; inner = tvPodium(s); }
-  else if (s.phase === 'activity' && s.stage) { cls = 'v-stage' + (s.stage.type === 'words' ? '' : ' strip'); inner = tvStage(s, pub, ids); }
+  else if (s.phase === 'activity' && s.stage) { cls = 'v-stage ' + (s.stage.type === 'words' ? 'f-gangen' : 'f-spel'); inner = tvStage(s, pub, ids); }
   else if (s.phase === 'intro' || s.phase === 'activity') { cls = 'v-intro'; inner = tvIntro(s, pub, ids); }
-  else if (s.phase === 'question' && s.sol && !s.open) { cls = 'v-one'; inner = tvOne(s.sol, 0, pub, ids); }
-  else if (s.phase === 'question') { cls = 'v-q' + (picSrc(qById(s.qid)[1]) && ['mc', 'tf'].includes(pub.kind) ? ' haspic' : ''); inner = tvQuestion(s, pub, ids); }
-  else if (s.phase === 'review') { cls = 'v-intro still'; inner = `<div class="biglabel" data-k="review-${esc(pub.round)}"><h1>Pennen neer!</h1><p>De jury kijkt de antwoorden na.</p></div>` + scene(pub); }
+  else if (s.phase === 'question' && s.sol && !s.open) { cls = 'v-one f-' + formOf(pub); inner = tvOne(s.sol, 0, pub, ids); }
+  else if (s.phase === 'question') { const f = formOf(pub); cls = `v-q f-${f}${FULL.has(f) ? ' strook' : ''}${pub.opts?.length > 6 ? ' many' : ''}${picSrc(qById(s.qid)[1]) ? ' haspic' : ''}`; inner = tvQuestion(s, pub, ids); }
+  else if (s.phase === 'review') { cls = 'v-intro still'; inner = `<div class="intro-t" data-k="review-${esc(pub.round)}"><h1>Pennen neer!</h1><p class="ds">De jury kijkt de antwoorden na.</p></div>` + scene(pub); }
   else if (s.phase === 'results') {
     const rev = s.rev || {items: []};
-    if (rev.kind === 'tie') { cls = 'v-one'; inner = tvTie(rev, ids); }
-    else if (s.rq != null && rev.items[s.rq]) { cls = 'v-one'; inner = tvOne(rev, s.rq, pub, ids); }
+    if (rev.kind === 'tie') { cls = 'v-one f-fles'; inner = tvTie(rev, ids); }
+    else if (s.rq != null && rev.items[s.rq]) { cls = 'v-one f-' + formOf(pub); inner = tvOne(rev, s.rq, pub, ids); }
     else { cls = 'v-res'; inner = tvSolutions(rev, pub); }
   }
-  return `<div class="tv ${cls}${ids.length > 7 ? ' crowd' : ids.length < 6 ? ' cosy' : ''}">${inner}</div>${ctrl}`;
+  return `<div class="tv ${cls}${ids.length > 7 ? ' crowd' : ids.length < 5 ? ' cosy' : ''}">${inner}</div>${ctrl}`;
 }
-/* Long questions or many teams: make everything on the tv a bit smaller until it fits. */
+/* The text grows as large as its place on the screen allows. Boxes of one group (data-box) share one size,
+   so all answers stay equally large. If a screen is still too full, everything becomes a bit smaller (--k). */
 let fitSig = '';
 function fitTv(force) {
   const tv = mode === 'tv' && app.querySelector('.tv'), root = document.documentElement;
   if (!tv) return;
-  const sig = tv.className + tv.textContent.replace(/\d+ s/g, '');
+  const sig = tv.className + [...tv.querySelectorAll('[data-box],.bar,.rest,.podium')].map(e => e.textContent).join('|');
   if (!force && sig === fitSig) return;
   fitSig = sig;
-  const boxes = [tv, ...tv.querySelectorAll('.mid,.rcols,.rcol,.solve,.tvsplit,.tvopts,.tvboard,.tvgame,.tvwords,.end,.podium')];
   const over = el => {
     const c = getComputedStyle(el), kids = [...el.children].filter(k => k.offsetParent && !['absolute', 'fixed'].includes(getComputedStyle(k).position));
     if (!kids.length) return false;
     const h = Math.max(...kids.map(k => k.offsetTop + k.offsetHeight)) - Math.min(...kids.map(k => k.offsetTop));
     return h > el.clientHeight - parseFloat(c.paddingTop) - parseFloat(c.paddingBottom) + 3;
   };
-  let k = 1; root.style.setProperty('--k', k);
-  if (innerWidth <= 800) return;
-  while (k > 0.6 && boxes.some(over)) root.style.setProperty('--k', k = Math.round((k - 0.04) * 100) / 100);
+  const boxes = [tv, ...tv.querySelectorAll('.tvboard,.podium,.rest,.awgrid')], groups = {};
+  for (const b of tv.querySelectorAll('[data-box]')) (groups[b.dataset.box] ??= []).push(b);
+  const set = (g, v) => root.style.setProperty('--fit-' + g, v);
+  const fits = g => groups[g].every(b => { const i = b.firstElementChild; return i.offsetHeight <= b.clientHeight - parseFloat(getComputedStyle(b).paddingBottom) + 1 && i.scrollWidth <= i.clientWidth + 1; });
+  delete root.dataset.breek;
+  const sizes = () => { for (const g in groups) {
+    set(g, 1); if (fits(g)) continue;
+    let lo = .4, hi = 1; for (let i = 0; i < 6; i++) { const m = (lo + hi) / 2; set(g, m); if (fits(g)) lo = m; else hi = m; }
+    set(g, Math.floor(lo * 100) / 100); if (lo === .4) root.dataset.breek = '1';
+  } };
+  /* the teams fit on one row if the names allow it, else on two */
+  const chips = [...tv.querySelectorAll('.bar .tchip')], oneRow = () => new Set(chips.map(c => Math.round(c.offsetTop / 8))).size < 2;
+  let b = 1; set('b', b); while (b > .68 && !oneRow()) set('b', b = Math.round((b - .04) * 100) / 100);
+  if (!oneRow()) set('b', .74);
+  let k = 1; root.style.setProperty('--k', k); sizes();
+  while (k > 0.6 && boxes.some(over)) { root.style.setProperty('--k', k = Math.round((k - 0.04) * 100) / 100); sizes(); }
 }
 /* On a phone every answer should be in view without scrolling: tighter spacing first, then two columns, then smaller type. */
 let phoneSig = '';
@@ -1502,78 +1523,101 @@ function fitPhone(force) {
 }
 addEventListener('resize', () => { fitTv(true); fitPhone(true); });
 document.fonts?.ready.then(() => { fitTv(true); fitPhone(true); });
+document.fonts?.addEventListener?.('loadingdone', () => { fitTv(true); fitPhone(true); });
 let mouseT = null;
 document.addEventListener('pointermove', () => { document.body.classList.add('mouse'); clearTimeout(mouseT); mouseT = setTimeout(() => document.body.classList.remove('mouse'), 3000); });
 function tvLobby(ids) {
-  const info = `<p class="tvsub">${ids.length ? `${ids.length} ${ids.length === 1 ? 'team doet' : 'teams doen'} mee.` : 'Wie hangt het eerste label op?'}${S.book?.famPrompts?.length ? ' Vul op je gsm ook de vriendenvragen in: die komen later terug!' : ''}</p>`;
-  return snowHTML() + `<h1 class="title"><span>De Grote Familie</span> <span>Nieuwjaarsquiz</span></h1>${window.kqTvJoin?.(info) || info}${(ids.length > 7 ? [ids.slice(0, Math.ceil(ids.length / 2)), ids.slice(Math.ceil(ids.length / 2))] : [ids]).map(row => `<div class="line">${row.map((id, i) => tagHTML(id, 'hang', '', `--i:${i % 5}`)).join('')}</div>`).join('')}`;
+  const info = `<p class="tvsub">${ids.length ? `${ids.length} ${ids.length === 1 ? 'team doet' : 'teams doen'} mee.` : 'Welk team is er als eerste bij?'}${S.book?.famPrompts?.length ? ' Vul op je gsm ook de vriendenvragen in: die komen later terug!' : ''}</p>`;
+  return `<div class="val" aria-hidden="true"></div><div class="lob"><h1 class="title"><span>De Grote Vrienden</span> <span>Nieuwjaarsquiz</span></h1><p class="jaar" aria-hidden="true">${ART.year}</p>${info}</div>${window.kqTvJoin?.() || ''}${barHTML(ids.map(id => tagHTML(id, 'done')).join(''))}`;
 }
 function tvIntro(s, pub, ids) {
-  const jk = ids.filter(id => S.teams[id].joker === pub.round);
-  const extra = s.phase === 'activity' ? `<div class="tchips">${ids.map(id => tagHTML(id, 'done', `<b>${actPoints(pub, id)}</b>`)).join('')}</div>`
-    : pub.joker ? (jk.length ? `<div class="tchips"><span class="jkt">🃏 Joker van</span>${jk.map(id => tagHTML(id, 'done fx-pop')).join('')}</div>` : '<p class="jkt">🃏 Wie zet zijn joker in? Kies op je gsm.</p>') : '';
-  return `<div class="biglabel" data-k="intro-${esc(pub.round)}"><p class="rn">${pub.kind === 'tie' ? 'Finale' : `Ronde ${esc(pub.n)}`}</p><span class="em">${esc(pub.emoji)}</span><h1>${esc(pub.title)}</h1><p>${esc(pub.desc)}</p></div>${extra}${scene(pub)}`;
+  const jk = ids.filter(id => S.teams[id].joker === pub.round), act = s.phase === 'activity';
+  const extra = !act && pub.joker ? `<div class="jkr">${jk.length ? `<span>🃏 Joker van</span>${jk.map(id => tagHTML(id, 'done fx-pop')).join('')}` : '<span>🃏 Wie zet zijn joker in? Kies op je gsm.</span>'}</div>` : '';
+  return `<div class="intro-t" data-k="intro-${esc(pub.round)}"><p class="rn">${pub.kind === 'tie' ? 'Finale' : `Ronde ${esc(pub.n)}`}</p>${fitBox('q', 'ttl', `<h1>${esc(pub.title)}</h1>`)}<p class="ds">${esc(pub.desc)}</p>${extra}</div>${themeOf(pub) === 'theater' ? '<i class="gordijn l"></i><i class="gordijn r"></i>' : ''}${scene(pub)}${act ? barHTML(ids.map(id => tagHTML(id, 'done', `<b>${actPoints(pub, id)}</b>`)).join('')) : ''}`;
 }
+/* The clock: a glass of champagne that runs empty. Two glasses for the toast. */
+const tvClock = (t, two) => t ? clockHTML(t, two) : '';
 function tvStage(s, pub, ids) {
-  const sg = s.stage, top = tvTop(`${esc(sg.label)}`, timerHTML(s.timer) || '<span class="tvpill">60 seconden</span>');
-  const pts = `<div class="tchips">${ids.map(id => tagHTML(id, 'done', `<b>${actPoints(pub, id)}</b>`)).join('')}</div>`;
-  if (sg.type === 'words') return top + `<p class="tvsub">Raders: rug naar het scherm! Uitbeelder: begin bovenaan.</p><div class="tvwords" data-k="w-${esc(sg.id)}">${(sg.words || []).map(([m, w], i) => `<div class="tvword fx-flip" style="animation-delay:${0.2 + i * 0.12}s"><span class="md">${esc(m)} ${m === '🎭' ? 'Uitbeelden' : m === '✏️' ? 'Tekenen' : 'Omschrijven'}</span><span>${esc(w)}</span></div>`).join('')}</div>${pts}`;
-  return top + `<div class="tvgame" data-k="g-${esc(sg.id)}"><span class="ge">${esc(sg.e)}</span><div class="stack"><h1>${esc(sg.title)}</h1><p class="gd">${esc(sg.desc)}</p><p class="gn">Nodig: ${esc(sg.need)}</p></div></div>${pts}${scene(pub)}`;
+  const sg = s.stage, pts = barHTML(ids.map(id => tagHTML(id, 'done', `<b>${actPoints(pub, id)}</b>`)).join(''));
+  const rn = `<p class="rn">${esc(pub.title)}</p>`;
+  if (sg.type === 'words') return `<div class="tijd"><p class="beurt">${esc(sg.label)}</p>${tvClock(s.timer) || '<p class="sec">60 seconden</p>'}<p class="cnt">Raders: rug naar het scherm!</p></div>
+    <div class="plaat" data-k="w-${esc(sg.id)}">${(sg.words || []).map(([m, w]) => `<div class="gang"><i>${m === '🎭' ? 'Beeld uit' : m === '✏️' ? 'Teken' : 'Omschrijf'}</i>${fitBox('q', 'wd', `<strong>${esc(w)}</strong>`)}</div>`).join('')}</div>${pts}`;
+  const l = s.timer ? left(s.timer) : 60;
+  return `<div class="bal">${ART.ball()}<b class="schijf${s.timer && l <= 5 ? ' low' : ''}"${s.timer ? ' data-timer="kort"' : ''}>${l > 0 ? l : 'Tijd!'}</b></div><div class="spel" data-k="g-${esc(sg.id)}"><p class="rn">${esc(pub.title)}, ${esc(String(sg.label).toLowerCase())}</p>${fitBox('q', 'ttl', `<h1>${esc(sg.title)}</h1>`)}<p class="gd">${esc(sg.desc)}</p><p class="gn">Nodig: ${esc(String(sg.need || '').replace(/^./, c => c.toLowerCase()))}</p></div>${pts}`;
 }
-const sheetHTML = (it, k, ask = '') => `<div class="sheet${it.quote ? ' quote' : ''}${String(it.quote || it.q || '').length > 110 ? ' long' : ''}" data-k="${k}">${it.quote ? `<p class="sq">${esc(it.q || 'Welk team schreef dit?')}</p><p class="tvquote">“${esc(it.quote)}”</p>${ask && `<p class="askq">${ask}</p>`}` : it.e ? `<p class="tvemoji">${emojiSpans(it.e)}</p>${it.hint ? `<p class="sq">${esc(it.hint)}</p>` : ''}` : `<p class="tvq">${esc(it.q)}</p>`}</div>`;
+const sheetHTML = (it, k, ask = '') => fitBox('q', `sheet${it.quote ? ' quote' : ''}`, it.quote ? `<p class="tvquote">“${esc(it.quote)}”</p>` : it.e ? `<p class="tvemoji">${emojiSpans(it.e)}</p>${it.hint ? `<p class="sq">${esc(it.hint)}</p>` : ''}` : `<p class="tvq">${esc(it.q)}</p>`, k);
+const rnHTML = (it, txt) => `<p class="rn">${it.quote ? esc(it.q || 'Welk team schreef dit?') : txt}</p>`;
+/* The answers of a question: letter, text, value, and the glass, plate, mask or side they stand on. */
+const optsOf = (pub, opts) => pub.kind === 'mc' ? (opts || []).map((o, v) => ({l: LET[v] ?? '', o, v})) : pub.kind === 'tf' ? [{l: '✓', o: 'Waar', v: true}, {l: '✗', o: 'Niet waar', v: false}] : [];
+function optHTML(form, x, cls = '', many = false) {
+  const text = fitBox('o', 'lb', `${form === 'bord' || form === 'masker' ? `<i class="lt">${x.l}</i> ` : ''}<span>${esc(x.o)}</span>`);
+  if (form === 'klink') return `<div class="tvopt ${x.v ? 'ja' : 'nee'} ${cls}"><p class="wrd">${x.v ? 'Waar' : 'Niet<br>waar'}</p></div>`;
+  return `<div class="tvopt ${cls}">${form === 'masker' ? ART.mask(x.v) : form === 'coupe' ? ART.glass({t: x.l, b: !many}) : ''}${text}</div>`;
+}
+const colsOf = n => n > 6 ? Math.ceil(n / 2) : n;
 function tvQuestion(s, pub, ids) {
-  const qq = qById(s.qid)[1], ownQ = qq?.ownerIds || [];
+  const qq = qById(s.qid)[1], ownQ = qq?.ownerIds || [], form = formOf(pub);
   const phones = ids.filter(id => !isPaper(id) && !ownQ.includes(id)), has = id => S.answers[id]?.[s.qid]?.v != null, n = phones.filter(has).length;
-  const opts = pub.kind === 'mc' ? (pub.opts || []).map((o, i) => [LET[i], o, paperOf(i)]) : pub.kind === 'tf' ? [['✓', 'Waar', 'p0'], ['✗', 'Niet waar', 'p2']] : [];
   const all = s.open && !timeUp(s) && phones.length && n === phones.length;
   let fx = '';
   if (s.open && pub.sub === '369' && pub.pts > 1) fx = `<div class="fx-burst" data-k="burst-${esc(s.qid)}" aria-hidden="true">3 punten!</div>`;
   if (!s.open) fx = `<div class="fx-stamp" data-k="stamp-${esc(s.qid)}" aria-hidden="true">${pickBy(s.qid, STAMPS)}</div>`;
-  const pic = tvPic(qq);
-  return tvTop(pub.kind === 'tie' ? 'Schiftingsvraag' : `Vraag ${esc(pub.num)} van ${esc(pub.total)}`, (pub.pts > 1 ? `<span class="tvpill gold">${pub.pts} punten</span>` : '') + (pub.kind === 'tie' ? '' : `<span class="tvpill">${esc(pub.title)}</span>`)) +
-    sheetHTML(pub, 'q-' + esc(s.qid), 'Welk team schreef dit?') +
-    `<div class="mid${pic ? '' : ' nopic'}">${scene(pub)}${s.open && s.timer ? candleHTML(s.timer) : '<span></span>'}${pic || (opts.length ? '<span></span>' : `<p class="ask">${s.open ? 'Typ jullie antwoord op je gsm' : ''}</p>`)}<div class="cnt" data-k="cnt"><b data-k="n-${n}${s.open ? '' : 'x'}">${n}</b><span>${s.open ? (all ? pickBy(s.qid, ALLIN) : timeUp(s) ? 'De tijd is om!' : `van ${phones.length} teams`) : 'Antwoorden gesloten'}</span></div></div>` +
-    (opts.length ? `<div class="tvopts${opts.length > 4 ? ' many' : ''}" data-k="o-${esc(s.qid)}">${opts.map(([l, o, p], i) => `<div class="tvopt gift ${p}" style="--i:${i}"><span class="lt">${l}</span><span>${esc(o)}</span></div>`).join('')}</div>` : '') + fx +
-    `<div class="tchips">${ids.map(id => tagHTML(id, isPaper(id) ? 'paper' : has(id) ? 'done' : '')).join('')}</div>`;
+  const pic = tvPic(qq), opts = optsOf(pub, pub.opts), many = opts.length > 6;
+  const rn = rnHTML(pub, pub.kind === 'tie' ? 'Schiftingsvraag' : `${esc(pub.title)}, vraag ${esc(pub.num)} van ${esc(pub.total)}`);
+  const cnt = `<p class="cnt${all ? ' vol' : ''}" data-k="cnt">${!s.open ? 'Antwoorden gesloten' : all ? 'Iedereen is klaar!' : timeUp(s) ? 'De tijd is om!' : phones.length ? `<b>${n}</b> van ${phones.length} ${phones.length === 1 ? 'team' : 'teams'}` : ''}</p>`;
+  const clock = `<div class="tijd">${s.open ? tvClock(s.timer, form === 'klink') : form === 'klink' ? `<div class="klok twee dicht">${ART.flute()}${ART.stars()}${ART.flute('donker')}</div>` : ''}${cnt}</div>`;
+  const worth = pub.pts > 1 ? `<p class="pt">${form === 'toren' ? 'Roze glas: ' : ''}${pub.pts} punten</p>` : '';
+  const ask = pub.quote ? '' : `<p class="ask">${s.open ? 'Typ jullie antwoord op je gsm' : ''}</p>`;
+  const sheet = sheetHTML(pub, 'q-' + esc(s.qid)), qz = `<div class="qz">${rn}${sheet}${worth}</div>`;
+  const list = opts.length ? `<div class="tvopts" data-k="o-${esc(s.qid)}" style="--n:${colsOf(opts.length)};--r:${many ? 2 : 1}">${form === 'klink' ? optHTML(form, opts[0]) + clock + optHTML(form, opts[1]) : opts.map(x => optHTML(form, x, '', many)).join('')}</div>` : '';
+  const pts = form === 'toren' ? roundById(pub.round)?.questions?.map(q => q.pts || 1) : null;
+  const body = {
+    coupe: () => qz + pic + clock + list, bord: () => qz + pic + clock + list, masker: () => `<div class="qz">${rn}${sheet}<p class="ask">Welk team schreef dit?</p></div>` + clock + list,
+    klink: () => `<div class="plaat">${pic}${qz}</div>${list}`,
+    doek: () => `<i class="gordijn l"></i><i class="gordijn r"></i>${clock}${pic}<div class="qz">${rn}${sheet}${worth}${ask}</div>`,
+    toren: () => `${qz}<div class="onder">${pic}${clock}</div>${ART.tower(pub.total, pub.num, k => pts ? pts[k - 1] > 1 : k % 3 === 0)}`,
+    fles: () => `<div class="hoek">${ART.bottle()}</div><div class="plaat">${rn}${sheet}<div class="onder">${pic}<p class="ask">Wie het dichtst zit, wint</p>${clock}</div></div>`,
+    kaart: () => `${clock}<div class="plaat">${rn}<div class="twee">${sheet}${pic}</div>${worth}${ask}</div>`,
+  }[form]();
+  return body + fx + barHTML(ids.map(id => tagHTML(id, isPaper(id) ? 'paper' : has(id) ? 'done' : '')).join(''));
 }
-/* The moment of truth: labels drop above the present each team chose, then only the right one stays. */
+/* The moment of truth: the teams stand with the answer they chose, then every wrong glass runs empty. */
 function tvOne(rev, i, pub, ids) {
-  const it = rev.items[i], q = qById(it.id)[1] || {}, bq = S.book?.q?.[it.id] || {};
-  const top = tvTop(`Oplossing ${it.num} van ${rev.n || rev.items.length}`, `<span class="tvpill">${esc(pub.title)}</span>`), sheet = sheetHTML(it, 'one-' + esc(it.id));
-  let k = 0; const drop = () => `--d:${(0.5 + k++ * 0.13).toFixed(2)}s`;
+  const it = rev.items[i], q = qById(it.id)[1] || {}, bq = S.book?.q?.[it.id] || {}, form = formOf(pub);
+  const head = `<div class="qz">${rnHTML(it, `${esc(pub.title)}, oplossing ${it.num} van ${rev.n || rev.items.length}`)}${it.quote ? `<p class="opl">Oplossing ${it.num} van ${rev.n || rev.items.length}</p>` : ''}${sheetHTML(it, 'one-' + esc(it.id))}</div>`;
+  let k = 0; const drop = () => `--d:${(0.4 + k++ * 0.1).toFixed(2)}s`;
   const writers = (it.owners || []).filter(id => S.teams[id]);
-  const foot = writers.length ? `<p class="tvsub late1">Geschreven door ${esc(listNames(writers.map(tName)))}${it.fooled ? '. Niemand raadde het: +2 punten!' : ''}</p>` : '';
   if (rev.kind === 'mc' || rev.kind === 'tf') {
-    const opts = rev.kind === 'mc' ? (it.opts || []).map((o, v) => ({l: LET[v], o, v, p: paperOf(v), ok: q.owners ? q.owners.includes(v) : q.a === v})) : [{l: '✓', o: 'Waar', v: true, p: 'p0', ok: q.a === true}, {l: '✗', o: 'Niet waar', v: false, p: 'p2', ok: q.a === false}];
+    const opts = optsOf({kind: rev.kind}, it.opts).map(x => Object.assign(x, {ok: rev.kind === 'tf' ? q.a === x.v : q.owners ? q.owners.includes(x.v) : q.a === x.v})), many = opts.length > 6;
     const none = ids.filter(id => !writers.includes(id) && !opts.some(o => sameV(bq[id]?.v, o.v)));
-    return top + sheet + `<div class="rcols${opts.length > 5 ? ' many' : ''}" data-k="rc-${esc(it.id)}" style="--n:${opts.length > 5 ? Math.ceil(opts.length / 2) : opts.length};--r:${opts.length > 5 ? 2 : 1}">${opts.map(o => `<div class="rcol ${o.ok ? 'yes' : 'no'}"><div class="rstack">${ids.filter(id => sameV(bq[id]?.v, o.v)).map(id => tagHTML(id, 'done drop', '', drop())).join('')}</div><div class="tvopt gift ${o.p}"><span class="lt">${o.l}</span><span>${esc(o.o)}</span>${o.ok ? '<i class="bow"></i>' : ''}</div></div>`).join('')}</div>` +
-      foot + (none.length ? `<div class="tchips"><span class="tvsub">Geen antwoord:</span>${none.map(id => { const e = bq[id]; return tagHTML(id, effOk(e) === true ? 'done good' : ''); }).join('')}</div>` : '');
+    const foot = (writers.length ? `<span class="late1">Geschreven door ${esc(listNames(writers.map(tName)))}${it.fooled ? '. Niemand raadde het: +2 punten!' : ''}</span>` : '') + (none.length ? `<span class="geen">Geen antwoord: ${esc(listNames(none.map(tName)))}</span>` : '');
+    return head + `<div class="rcols" data-k="rc-${esc(it.id)}" style="--n:${colsOf(opts.length)};--r:${many ? 2 : 1}">${opts.map(o => `<div class="rcol ${o.ok ? 'yes' : 'no'}${o.v === false ? ' nee' : ''}">${fitBox('t', 'rstack', ids.filter(id => sameV(bq[id]?.v, o.v)).map(id => tagHTML(id, 'done drop', o.ok ? `<b class="late1">+${it.pts || 1}</b>` : '', drop())).join(''))}${optHTML(form, o, '', many)}${o.ok ? ART.stars() : ''}</div>`).join('')}</div><p class="voet">${foot}</p>`;
   }
   const rows = ids.map(id => ({id, e: bq[id], ok: effOk(bq[id])})).sort((a, b) => (b.ok === true) - (a.ok === true) || !!b.e - !!a.e);
-  return top + sheet + `<div class="solve" data-k="sv-${esc(it.id)}">${tvPic(q)}<div class="tvopt gift p1 sol"><span>${esc(it.show)}</span><i class="bow"></i></div></div><div class="tchips answers">${rows.map(x => tagHTML(x.id, `drop ${x.ok === true ? 'done good' : x.e ? 'done wrong' : ''}`, `<em>${x.e ? esc(fmtV('open', null, x.e.v) || (x.ok ? 'juist' : 'op papier')) : 'geen antwoord'}</em>`, drop())).join('')}</div>`;
+  return head + `<div class="solve" data-k="sv-${esc(it.id)}">${tvPic(q)}<div class="tvopt sol">${fitBox('o', 'lb', `<span>${esc(it.show)}</span>`)}</div></div>${answersHTML(rows.map(x => tagHTML(x.id, `drop ${x.ok === true ? 'done good' : x.e ? 'wrong' : 'niets'}`, `<em>${x.e ? esc(fmtV('open', null, x.e.v) || (x.ok ? 'juist' : 'op papier')) : 'geen antwoord'}</em>`, drop())))}`;
 }
+const answersHTML = tags => fitBox('t', 'answers', `<div class="alijst" style="--n:${tags.length > 6 ? 3 : tags.length > 2 ? 2 : 1}">${tags.join('')}</div>`);
 function tvTie(rev, ids) {
   const it = rev.items[0] || {}, goal = it.goal ?? 0;
   const rows = ids.map(id => ({id, v: S.book?.q?.[it.id]?.[id]?.v})).filter(x => x.v != null && isFinite(Number(x.v))).map(x => Object.assign(x, {g: gap(x.v, goal)})).sort((a, b) => a.g - b.g);
-  return tvTop('Schiftingsvraag') + sheetHTML(it, 'one-' + esc(it.id)) + `<div class="solve" data-k="tie"><div class="tvopt gift p1 sol"><span>${esc(it.show)}</span><i class="bow"></i></div></div><div class="tchips answers">${rows.map((x, i) => tagHTML(x.id, 'drop done' + (x.g === rows[0].g ? ' good' : ''), `<em>${esc(x.v)}</em><b>${x.g ? x.g + ' ernaast' : 'precies juist!'}</b>`, `--d:${(0.5 + i * 0.13).toFixed(2)}s`)).join('')}</div>`;
+  return `<div class="qz"><p class="rn">Schiftingsvraag</p>${sheetHTML(it, 'one-' + esc(it.id))}</div><div class="solve" data-k="tie">${tvPic(qById(it.id)[1])}<div class="tvopt sol">${fitBox('o', 'lb', `<span>${esc(it.show)}</span>`)}</div></div>${answersHTML(rows.map((x, i) => tagHTML(x.id, 'drop done' + (x.g === rows[0].g ? ' good' : ''), `<em>${esc(x.v)}</em><b>${x.g ? x.g + ' ernaast' : 'precies juist!'}</b>`, `--d:${(0.5 + i * 0.13).toFixed(2)}s`)))}`;
 }
 function tvSolutions(rev, pub) {
-  const rows = boardRows().map(x => ({id: x.id, p: x.per?.[rev.round] ?? 0})).sort((a, b) => b.p - a.p), jk = S.book?.jokers?.[rev.round] || [];
-  return tvTop('De oplossingen', `<span class="tvpill">${esc(pub.title)}</span>`) +
-    `<div class="tvsplit" data-k="res-${esc(rev.round)}"><div class="tvans${rev.items.length > 6 ? '' : ' few'}">${rev.items.map(it => { const th = tvThumb(qById(it.id)[1]); return `<div class="${th ? 'ph' : ''}"><b>${it.num}</b>${th}<span><span class="qx">${esc(it.quote ? '“' + it.quote + '”' : (it.e || it.q))}</span><strong>${esc(it.show)}${it.fooled ? ' 🤫 niemand raadde het: +2' : ''}</strong></span></div>`; }).join('')}${rev.items.some(it => qById(it.id)[1]?.img) ? '<p class="tvcred">Foto’s: Flickr, licentie CC BY 2.0. De makers staan in FOTOS.md bij de code van de quiz.</p>' : ''}</div>
-    <div class="rpts"><h2>Deze ronde</h2>${rows.map(x => `<div class="rp"><span>${esc(S.teams[x.id].emoji || '🎉')}</span><span>${esc(tName(x.id))}${jk.includes(x.id) ? ' 🃏' : ''}</span><b>+${x.p}</b></div>`).join('')}</div></div>`;
+  const rows = boardRows().map(x => ({id: x.id, p: x.per?.[rev.round] ?? 0})).sort((a, b) => b.p - a.p), jk = S.book?.jokers?.[rev.round] || [], n = rev.items.length;
+  return `<div class="opln" style="--rij:${n > 8 ? Math.ceil(n / 2) : n}" data-k="res-${esc(rev.round)}"><p class="rn">${esc(pub.title)}</p><h1 class="kop">De oplossingen</h1>${fitBox('o', 'tvans' + (n > 8 ? '' : ' few'), rev.items.map(it => `<p><b>${it.num}</b><span><strong>${esc(it.show)}${it.fooled ? ' <small>niemand raadde het: +2</small>' : ''}</strong><span class="qx">${esc(it.quote ? '“' + it.quote + '”' : (it.e || it.q))}</span></span></p>`).join(''))}${rev.items.some(it => qById(it.id)[1]?.img) ? '<p class="tvcred">Foto’s: Flickr, licentie CC BY 2.0. De makers staan in FOTOS.md bij de code van de quiz.</p>' : ''}</div>
+    <div class="rpts"><h2>Deze ronde</h2>${fitBox('t', 'rlijst', rows.map(x => `<div class="rp">${ART.glass({e: esc(S.teams[x.id].emoji || '🎉')})}<span>${esc(tName(x.id))}${jk.includes(x.id) ? ' 🃏' : ''}</span><b>+${x.p}</b></div>`).join(''))}</div>`;
 }
 function tvBoard(rows) {
   const max = Math.max(1, ...rows.map(x => x.total));
-  return `<div class="tvboard${rows.length > 7 ? ' dense' : rows.length < 6 ? ' tall' : ''}" data-k="board">${rows.map((x, i) => `<div class="tvrow" data-row="${esc(x.id)}" data-k="row-${esc(x.id)}"><span class="rk">${rankOf(rows, i)}</span><div class="barbg"><div class="barfg gift ${teamPaper(x.id)}" style="width:${Math.round(100 * x.total / max)}%"></div><span class="nm"><span>${esc(S.teams[x.id].emoji || '🎉')}</span> <span>${esc(tName(x.id))}${boardTag(rows, i)}</span></span></div><span class="pt" data-pts="${x.total}">${x.total}</span></div>`).join('') || '<p class="tvsub">Nog geen teams.</p>'}</div>`;
+  return `<div class="tvboard${rows.length > 7 ? ' dense' : rows.length < 6 ? ' tall' : ''}" data-k="board">${rows.map((x, i) => `<div class="tvrow" data-row="${esc(x.id)}" data-k="row-${esc(x.id)}"><span class="rk">${rankOf(rows, i)}</span>${ART.glass({e: esc(S.teams[x.id].emoji || '🎉'), v: Math.max(.12, Math.min(.92, .92 * x.total / max)).toFixed(2)})}<span class="nm">${esc(tName(x.id))}${boardTag(rows, i)}</span><div class="barbg"><div class="barfg" style="width:${Math.round(100 * x.total / max)}%"></div></div><span class="pt" data-pts="${x.total}">${x.total}</span></div>`).join('') || '<p class="tvsub">Nog geen teams.</p>'}</div>`;
 }
-/* The three best stand on presents, the others in the list beside it. */
+/* The three best stand on blocks of glitter, the others in the list beside them. */
 function tvPodium(s) {
-  const R_ = revealState(s), rows = R_.rows, rest = rows.slice(3), name = (x, i) => R_.shown(i) ? `${esc(S.teams[x.id].emoji || '🎉')} ${esc(tName(x.id))}` : '?';
+  const R_ = revealState(s), rows = R_.rows, rest = rows.slice(3), icon = (x, i) => R_.shown(i) ? esc(S.teams[x.id].emoji || '🎉') : '';
   const note = i => { const t = tieNote(rows, i); return t ? `<small>${t}</small>` : ''; };
-  return `<h1 class="endt" data-k="endt-${R_.done ? 1 : 0}">${R_.done ? winText(rows, '') : 'Wie wint de nieuwjaarsquiz?'}</h1><div class="end${rest.length ? '' : ' solo'}">` +
-    (rest.length ? `<div class="rest">${rest.map((x, k) => { const i = k + 3; return `<div class="rp${R_.shown(i) ? ' on' : ''}" data-k="rv-${i}-${R_.shown(i) ? 1 : 0}"><b>${R_.shown(i) ? rankOf(rows, i) : i + 1}</b><span>${name(x, i)}${R_.shown(i) ? note(i) : ''}</span><b>${R_.shown(i) ? x.total : ''}</b></div>`; }).join('')}</div>` : '') +
-    `<div class="podium">${rows.slice(0, 3).map((x, i) => `<div class="pod o${i} r${R_.shown(i) ? rankOf(rows, i) : 0}" data-k="pod-${i}-${R_.shown(i) ? 1 : 0}"><div class="who">${R_.shown(i) ? `<span class="pe">${esc(S.teams[x.id].emoji || '🎉')}</span><span class="pn">${esc(tName(x.id))}</span><span class="pp">${ptsWord(x.total)}</span>${note(i)}` : '<span class="pq">?</span>'}</div><div class="box gift ${['p3', 'p0', 'p1'][i]}"><i class="bow"></i><b>${R_.shown(i) ? rankOf(rows, i) : ''}</b></div></div>`).join('')}</div></div>${R_.done ? confetti() : ''}`;
+  return `<div class="val" aria-hidden="true"></div>${fitBox('q', 'endt', `<h1>${R_.done ? winText(rows, '') : 'Wie wint de nieuwjaarsquiz?'}</h1>`, `endt-${R_.done ? 1 : 0}`)}<div class="end${rest.length ? '' : ' solo'}">` +
+    (rest.length ? fitBox('t', 'rest', rest.map((x, k) => { const i = k + 3; return `<div class="rp${R_.shown(i) ? ' on' : ''}" data-k="rv-${i}-${R_.shown(i) ? 1 : 0}"><b>${R_.shown(i) ? rankOf(rows, i) : i + 1}</b><span>${R_.shown(i) ? `${icon(x, i)} ${esc(tName(x.id))}${note(i)}` : '?'}</span><b>${R_.shown(i) ? x.total : ''}</b></div>`; }).join('')) : '') +
+    `<div class="podium">${rows.slice(0, 3).map((x, i) => `<div class="pod o${i} r${R_.shown(i) ? rankOf(rows, i) : 0}" data-k="pod-${i}-${R_.shown(i) ? 1 : 0}"><div class="who">${ART.glass({e: icon(x, i), b: 1, cls: R_.shown(i) ? '' : 'leeg'})}${R_.shown(i) ? `<span class="pn">${esc(tName(x.id))}</span><span class="pp">${ptsWord(x.total)}</span>${note(i)}` : '<span class="pn">?</span>'}</div><div class="box"><b>${R_.shown(i) ? rankOf(rows, i) : i + 1}</b></div></div>`).join('')}</div></div>${R_.done ? confetti() : ''}`;
 }
 
 /* ---------- events ---------- */
@@ -1692,11 +1736,11 @@ setInterval(() => {
   const s = S.state, t = s?.timer;
   for (const el of app.querySelectorAll('[data-timer]')) {
     const l = left(t); if (l == null) continue;
-    const txt = l > 0 ? l + ' s' : 'Tijd!';
+    const txt = l > 0 ? l + (el.dataset.timer === 'kort' ? '' : ' s') : 'Tijd!';
     if (el.textContent !== txt) { el.textContent = txt; el.classList.toggle('low', l <= 5); }
     if (mode === 'tv' && l > 0 && l <= 5 && l !== tickL) { tickL = l; snd.tick(); }
   }
-  if (t) for (const el of app.querySelectorAll('[data-candle]')) {
+  if (t) for (const el of app.querySelectorAll('[data-clock]')) {
     const f = burnt(t); el.style.setProperty('--f', f.toFixed(3)); el.classList.toggle('low', left(t) <= 5); el.classList.toggle('out', f <= 0);
   }
   if (!t || nowT() < t.end) return;

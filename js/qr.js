@@ -1271,6 +1271,6 @@ window.kqQR = function (text) {
   var n = q.getModuleCount(), d = '', b = 4;
   for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) if (q.isDark(r, c)) d += 'M' + (c + b) + ' ' + (r + b) + 'h1v1h-1z';
   var s = n + 2 * b;
-  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + s + ' ' + s + '" shape-rendering="crispEdges" role="img" aria-label="QR-code"><rect width="' + s + '" height="' + s + '" fill="#fff"/><path d="' + d + '" fill="#3A0618"/></svg>';
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + s + ' ' + s + '" shape-rendering="crispEdges" role="img" aria-label="QR-code"><rect width="' + s + '" height="' + s + '" fill="#fff"/><path d="' + d + '" fill="#17130F"/></svg>';
 };
 })();

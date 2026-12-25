@@ -1,13 +1,13 @@
-# Familie nieuwjaarsquiz
+# De Grote Vrienden Nieuwjaarsquiz
 
-Quiz-app voor een familiequiz met oud en nieuw. Elk team antwoordt op zijn eigen gsm, zonder account.
+Quiz-app voor een avond met vrienden rond oud en nieuw. Elk team antwoordt op zijn eigen gsm, zonder account.
 
 - Teams: open de link of scan de QR-code op het tv-scherm.
 - Quizmaster: open de pagina met `#jury` achter de link en typ de pincode.
 - Oefenen zonder pincode: zet `?oefen#jury` achter de link.
 - Servertest: zet `?diag` achter de link.
 
-De app is een kopie van de familie kerstquiz, met eigen vragen, foto's, tekeningen en pincode. De twee quizzen bewaren hun gegevens apart en storen elkaar niet, ook niet op hetzelfde toestel.
+De app is een kopie van een kerstquiz, met eigen vragen, foto's, tekeningen en pincode. De twee quizzen bewaren hun gegevens apart en storen elkaar niet, ook niet op hetzelfde toestel.
 
 ## Op de avond zelf
 
@@ -58,7 +58,9 @@ Doe dit niet tijdens een quiz. Bewaar de leesbare vragen nooit op GitHub.
 
 Extra velden: `img` (foto), `pts` (punten), `dbt` (antwoorden die de jury moet beoordelen) en `res: true` (reservevraag, valt weg bij 'Kort spelen'). Elk `id` komt maar één keer voor.
 
-Elke ronde krijgt vanzelf een kleur en een tekening, volgens haar nummer. Wil je een andere, zet dan `theme` bij de ronde: `wereld`, `belgie`, `potlood`, `film`, `tafel`, `vuurpijl`, `ijs`, `familie` of `finale`.
+Elke ronde krijgt vanzelf een kleur, een tekening en een indeling, volgens haar nummer. Wil je een andere, zet dan `theme` bij de ronde: `wereld`, `belgie`, `menu`, `theater`, `tafel`, `disco`, `toren`, `masker` of `finale`.
+
+De soort vraag bepaalt hoe de antwoorden op tv staan: champagneglazen (`mc`), borden (`mc` met `tafel`), maskers (`fam`), twee kanten die klinken (`tf`), een toneel (`open` met `theater`), een champagnetoren (`open` met `toren` en 6 tot 21 vragen), een menukaart (andere `open`) of een knallende fles (`tie`).
 
 ## Hoe het werkt
 
@@ -67,12 +69,13 @@ Elke ronde krijgt vanzelf een kleur en een tekening, volgens haar nummer. Wil je
 | `js/vragen.js` | de versleutelde vragen en antwoorden |
 | `js/net.js` | verbinding, versleuteling, opslag, pincode en quizcode |
 | `js/app.js` | spelverloop, punten en alle schermen |
-| `js/thema.js` | per ronde een thema met een eigen tekening; de kleuren staan in `css/quiz.css` bij `[data-theme]` |
+| `js/thema.js` | per ronde een thema met een eigen tekening, en de glazen, maskers, spiegelbol, fles en toren; de kleuren staan in `css/quiz.css` bij `[data-theme]` |
 | `js/beheer.js` | de pagina `vragen.html` |
 | `js/qr.js` | QR-code |
-| `css/quiz.css` | alle stijlen en animaties; `.p0` tot `.p7` zijn de inpakpapieren van antwoorden en teams |
+| `css/quiz.css` | alle stijlen en animaties; op tv groeien vraag en antwoorden vanzelf tot ze net passen (`fitTv` in `js/app.js`) |
 | `img` | de foto's bij de vragen; makers en licenties staan in [FOTOS.md](FOTOS.md) |
-| `fonts` | de lettertypes Shrikhand en Rubik |
+| `gala` | glitter voor de achtergronden, zelf gemaakt |
+| `fonts` | de lettertypes Limelight en Jost |
 
 Alles wat tijdens de quiz over de (openbare) servers gaat, is versleuteld met een sleutel uit de quizcode. Jury- en tv-schermen aanvaarden scores alleen van toestellen waarop de pincode gebruikt is.
 
@@ -90,6 +93,6 @@ npm test
 
 Foto's: Flickr, CC BY 2.0 (zie [FOTOS.md](FOTOS.md)).
 
-Lettertypes: Shrikhand en Rubik, SIL Open Font License (zie `fonts`).
+Lettertypes: Limelight en Jost, SIL Open Font License (zie `fonts`).
 
 QR-code: QRCode for JavaScript, Copyright (c) 2009 Kazuhiko Arase, MIT-licentie.

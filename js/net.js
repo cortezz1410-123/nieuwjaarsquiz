@@ -549,10 +549,10 @@ const DEMO = {v: 1, title: 'Oefenquiz', rounds: [
   {id: 'd2', n: 2, title: 'Waar of niet waar', emoji: '🎆', kind: 'tf', format: 'Waar of niet waar?', desc: 'Tik op Waar of Niet waar.', points: 1, joker: true, questions: [
     {id: 'd2q1', q: '1 januari is in België een wettelijke feestdag.', a: true, show: 'Waar'},
     {id: 'd2q2', q: 'Nieuwjaar valt elk jaar op dezelfde weekdag.', a: false, show: 'Niet waar'}]},
-  {id: 'd3', n: 3, title: 'Open vragen', emoji: '🎩', kind: 'open', format: 'Open vraag', desc: 'Typ je antwoord.', points: 1, joker: true, questions: [
+  {id: 'd3', n: 3, title: 'Open vragen', emoji: '🎩', theme: 'theater', kind: 'open', format: 'Open vraag', desc: 'Typ je antwoord.', points: 1, joker: true, questions: [
     {id: 'd3q1', q: 'Hoe heet de eerste maand van het jaar?', show: 'Januari', acc: ['januari', 'jan']},
     {id: 'd3q2', e: '🌃💥✨', hint: 'Wat zie je om middernacht?', show: 'Vuurwerk', acc: ['vuurwerk', 'het vuurwerk', 'fireworks']}]},
-  {id: 'd4', n: 4, title: 'Doe-ronde', emoji: '⏱️', kind: 'act', format: 'Doe-ronde', desc: 'Eén speler per team, 60 seconden.', joker: false,
+  {id: 'd4', n: 4, title: 'Doe-ronde', emoji: '⏱️', theme: 'disco', kind: 'act', format: 'Doe-ronde', desc: 'Eén speler per team, 60 seconden.', joker: false,
     items: [{id: 'g1', label: 'Koekje op je hoofd', max: 3}],
     stages: [{id: 'g1', type: 'game', label: 'Spel 1', e: '🍪', title: 'Koekje op je hoofd', desc: 'Leg een koekje op je voorhoofd en krijg het in je mond, zonder handen.', need: 'Koekjes'}]},
   {id: 'd5', n: 5, title: 'Vriendenronde', emoji: '🙌', kind: 'fam', format: 'Wie schreef dit?', desc: 'Welk team schreef dit antwoord? Juist geraden: 1 punt. Raadt niemand jullie antwoord, dan krijgen jullie 2 bonuspunten.', points: 1, joker: false, questions: [],
@@ -581,7 +581,7 @@ function gateEl() {
   return g;
 }
 function hideGate() { const g = document.getElementById('kqgate'); if (g) g.remove(); }
-const card = (title, sub, form) => `<div class="wrap"><h1 class="title"><span>De Grote Familie</span> <span>Nieuwjaarsquiz</span></h1><div class="card"><h2>${title}</h2><p class="muted" style="margin-top:8px">${sub}</p>${form}</div></div>`;
+const card = (title, sub, form) => `<div class="wrap strooi"><h1 class="title"><span>De Grote Vrienden</span> <span>Nieuwjaarsquiz</span></h1><div class="card"><h2>${title}</h2><p class="muted" style="margin-top:8px">${sub}</p>${form}</div></div>`;
 
 function askPin(isTv, needCode, codeHint) {
   return new Promise(resolve => {
@@ -795,11 +795,9 @@ window.kqInvite = function () {
       Nieuwe quiz met een nieuwe code? <button class="btn ghost small" data-kq="newcode" style="margin-left:6px"${moving ? ' disabled' : ''}>${moving ? 'Even geduld…' : 'Nieuwe code maken'}</button></p>
     </details></div>`;
 };
-window.kqTvJoin = function (info = '') {
+window.kqTvJoin = function () {
   if (!room) return '';
-  return `<div class="kq-tvjoin"><div class="kq-qr">${qr(teamLink())}</div>
-    <div><p class="tvsub">Scan met je gsm, of surf naar</p><p class="kq-url">${esc(pageBase().replace(/^https?:\/\//, ''))}</p>
-    <p class="tvsub">en typ deze code</p><p class="kq-bigcode">${esc(fmtCode(room.code))}</p>${info}</div></div>`;
+  return `<div class="kq-tvjoin"><p>Scan en speel mee</p><div class="kq-qr">${qr(teamLink())}</div><p>of surf naar <b class="kq-url">${esc(pageBase().replace(/^https?:\/\//, ''))}</b> en typ</p><p class="kq-bigcode">${esc(fmtCode(room.code))}</p></div>`;
 };
 
 document.addEventListener('click', async e => {
@@ -811,7 +809,7 @@ document.addEventListener('click', async e => {
     window.dispatchEvent(new Event('kq-net'));
     setTimeout(() => window.dispatchEvent(new Event('kq-net')), 2600);
   } else if (a === 'share') {
-    try { await navigator.share({title: 'Familie nieuwjaarsquiz', text: 'Doe mee met de nieuwjaarsquiz! Quizcode ' + fmtCode(room.code), url: teamLink()}); } catch (err) {}
+    try { await navigator.share({title: 'De Grote Vrienden Nieuwjaarsquiz', text: 'Doe mee met de nieuwjaarsquiz! Quizcode ' + fmtCode(room.code), url: teamLink()}); } catch (err) {}
   } else if (a === 'newcode') {
     if (confirm('Een nieuwe quiz starten met een nieuwe code? Toestellen die nu open staan, gaan vanzelf mee; teams melden zich dan opnieuw aan. De huidige quiz blijft bewaard op dit toestel.')) {
       const next = newCode();

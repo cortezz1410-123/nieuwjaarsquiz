@@ -164,18 +164,21 @@ describe('quiz in de browser', {concurrency: 8}, () => {
   test('tv-beeld past, ook met tien teams', [{}], async w => {
     const h = await w.jury(), t = await Promise.all(Array.from({length: 10}, (_, i) => w.team(h.code, 'Een lange teamnaam ' + i)));
     const tv = await w.open(h.c, '?oefen#tv'); await tv.setViewportSize({width: 1280, height: 720}); await sleep(3000);
-    const fits = async what => assert.deepEqual(await tv.$$eval('.tv .tchip, .tv .tvopt, .tv .sheet, .tv .tvrow', e => e.filter(x => { const b = x.getBoundingClientRect(); return b.top < -2 || b.left < -2 || b.right > innerWidth + 2 || b.bottom > innerHeight + 2; }).map(x => x.textContent)), [], what);
+    const fits = async what => assert.deepEqual(await tv.$$eval('.tv .tchip, .tv .tvopt, .tv .sheet, .tv .tvrow, .tv .pod, .tv .rest .rp, .tv .aw', e => e.filter(x => { const b = x.getBoundingClientRect(); return b.top < -2 || b.left < -2 || b.right > innerWidth + 2 || b.bottom > innerHeight + 2; }).map(x => x.textContent)), [], what);
     await fits('lobby'); await start(h.p, 'd1'); await sleep(1800); await fits('vraag');
     await Promise.all(t.map(x => mc(x.p, 1))); for (let i = 0; i < 3; i++) { await sleep(200); await act(h.p, 'next'); } await sleep(3400);
     await act(h.p, 'reveal1'); await sleep(3300); await fits('oplossing'); await act(h.p, 'board', '1'); await sleep(2500); await fits('tussenstand');
+    await start(h.p, 'dt'); await act(h.p, 'next'); await act(h.p, 'reveal'); await act(h.p, 'finish'); await sleep(600); await act(h.p, 'rv', 'all'); await sleep(2500);
+    assert.equal(await tv.locator('.rest .rp').count(), 7); await fits('podium'); await act(h.p, 'awards', '1'); await sleep(3000); await fits('awards');
   });
   test('tv en gsm nemen de kleur van de ronde over, het jurypaneel niet', [{}], async w => {
     const h = await w.jury(), a = await w.team(h.code, 'Vuurpijlen'), tv = await w.open(h.c, '?oefen#tv');
     const theme = p => p.evaluate(() => document.documentElement.dataset.theme || ''), wait = (p, t) => p.waitForFunction(x => (document.documentElement.dataset.theme || '') === x, t);
     assert.deepEqual([await theme(tv), await theme(a.p)], ['', '']);
-    for (const [r, t] of [['d1', 'wereld'], ['d2', 'belgie'], ['dt', 'finale']]) {
-      await start(h.p, r); await wait(tv, t); await wait(a.p, t); assert.equal(await theme(h.p), '');
+    for (const [r, t, f] of [['d1', 'wereld', 'coupe'], ['d2', 'belgie', 'klink'], ['d3', 'theater', 'doek'], ['dt', 'finale', 'fles']]) {
+      await start(h.p, r, false); await wait(tv, t); await wait(a.p, t); assert.equal(await theme(h.p), '');
       await tv.waitForSelector(`.scene[data-k="scene-${t}"]`); assert.equal(await tv.locator('.scene').count(), 1);
+      await h.p.click('.ctrl [data-act=open]'); await tv.waitForSelector('.tv.v-q.f-' + f); /* elke soort vraag heeft een eigen indeling */
     }
     await act(h.p, 'next'); await sleep(3500); await act(h.p, 'board', '1'); await wait(tv, '');
   });

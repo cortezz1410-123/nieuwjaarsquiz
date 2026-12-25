@@ -1,5 +1,5 @@
 {
-  "name": "familie-nieuwjaarsquiz",
+  "name": "nieuwjaarsquiz",
   "private": true,
   "description": "Alleen nodig om de tests te draaien; de quiz zelf heeft geen installatie nodig.",
   "scripts": {

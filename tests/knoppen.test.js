@@ -107,9 +107,9 @@ describe('knoppen', {concurrency: 6}, () => {
     const h = await w.jury(), p = h.p, a = await w.team(h.code, 'A');
     await start(p, 'd3'); await a.p.click('[data-qid]'); await a.p.keyboard.type('ru');
     await act(p, 'tpref', '0'); await p.waitForSelector('[data-act=tstop]', {state: 'detached'});
-    await a.p.waitForSelector('[data-candle]', {state: 'detached'}); /* also while someone is typing */
+    await a.p.waitForSelector('[data-clock]', {state: 'detached'}); /* also while someone is typing */
     assert.ok(!await has(p, '[data-act=tadd]')); assert.equal(await a.p.inputValue('[data-qid]'), 'ru');
-    await act(p, 'tpref', '30'); await a.p.waitForSelector('[data-candle]'); await act(p, 'tadd');
+    await act(p, 'tpref', '30'); await a.p.waitForSelector('[data-clock]'); await act(p, 'tadd');
     await a.p.waitForFunction(() => parseInt(document.querySelector('[data-timer]')?.textContent) > 35);
     await start(p, 'd1'); await act(p, 'lock'); await closed(p); await act(p, 'reopen'); await p.waitForSelector('text=nu uit');
     assert.equal(await p.isChecked('[data-pref=auto]'), false); await p.check('[data-pref=auto]');
