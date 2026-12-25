@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nieuwjaarsquiz: vragen beheren</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="css/quiz.css?v=1">
+<style>
+textarea{width:100%;min-height:60vh;font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;color:var(--ink);background:#fff;border:2px solid var(--line);border-radius:14px;padding:12px}
+label{font-weight:800}
+li{margin-top:4px}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <form class="card stack" id="open">
+    <h2>Vragen beheren</h2>
+    <p class="muted">Alles gebeurt op dit toestel. Er wordt niets doorgestuurd.</p>
+    <label for="pin">Pincode van de quizmaster</label>
+    <input id="pin" type="password" autocomplete="off" required>
+    <button class="btn wide" type="submit">Vragen openen</button>
+    <p class="bad" id="openmsg" role="alert"></p>
+  </form>
+  <form class="card stack" id="edit" hidden>
+    <label for="txt">Vragen (JSON)</label>
+    <textarea id="txt" spellcheck="false"></textarea>
+    <div id="check" role="status"></div>
+    <label for="pin2">Nieuwe pincode (leeg laten om de huidige te houden)</label>
+    <input id="pin2" type="password" autocomplete="new-password">
+    <button class="btn wide" type="submit">Versleutelen en vragen.js downloaden</button>
+    <p class="note">Zet het gedownloade bestand op GitHub in de map <b>js</b>, over het oude <b>vragen.js</b>. Bewaar de leesbare tekst hierboven nooit op GitHub: daar staan de antwoorden in.</p>
+  </form>
+</main>
+<script src="js/vragen.js?v=1"></script>
+<script src="js/beheer.js?v=1"></script>
+</body>
+</html>

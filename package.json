@@ -1,0 +1,12 @@
+{
+  "name": "familie-nieuwjaarsquiz",
+  "private": true,
+  "description": "Alleen nodig om de tests te draaien; de quiz zelf heeft geen installatie nodig.",
+  "scripts": {
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "playwright": "^1.63.0",
+    "ws": "^8.18.0"
+  }
+}
