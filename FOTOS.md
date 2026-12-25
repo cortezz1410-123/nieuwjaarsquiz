@@ -47,7 +47,6 @@ Vervang je een foto, pas dan ook deze lijst aan.
 | `r5q3.jpg` | urbanfoodie33 | [Flickr](https://www.flickr.com/photos/75574760@N00/4023783558) |
 | `r5q4.jpg` | neverything | [Flickr](https://www.flickr.com/photos/neverything/339936005) |
 | `r5q5.jpg` | Robert Couse-Baker | [Flickr](https://www.flickr.com/photos/29233640@N07/16989438268) |
-| `r5q6.jpg` | Prem Sichanugrist | [Flickr](https://www.flickr.com/photos/sikachu/4783508488) |
 | `r5q7.jpg` | CCFoodTravel.com | [Flickr](https://www.flickr.com/photos/cumidanciki/13764464373) |
 | `r5q8.jpg` | felicito rustique, jr. | [Flickr](https://www.flickr.com/photos/rustique/4682227973) |
 | `r5q9.jpg` | Scott Akerman | [Flickr](https://www.flickr.com/photos/sterlic/5730858171) |

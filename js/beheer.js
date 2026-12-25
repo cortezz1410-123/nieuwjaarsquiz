@@ -33,6 +33,7 @@ function check(quiz) {
     const R = `Ronde ${r?.n ?? i + 1}`;
     if (!r || typeof r !== 'object') { out.push(`${R}: dit is geen ronde.`); return; }
     id(r.id, R);
+    if (r.uur != null && !(Number.isInteger(r.uur) && r.uur > 0)) out.push(`${R}: 'uur' (het aantal vragen als je één uur speelt) moet een getal vanaf 1 zijn.`);
     if (!r.title) out.push(`${R}: 'title' ontbreekt.`);
     if (!KINDS.includes(r.kind)) { out.push(`${R}: 'kind' moet een van deze zijn: ${KINDS.join(', ')}.`); return; }
     if (r.kind === 'act') { if (!Array.isArray(r.items) || !r.items.length) out.push(`${R}: 'items' ontbreekt.`); else for (const it of r.items) if (!it.id || !it.label || !(it.max > 0)) out.push(`${R}: elk item heeft 'id', 'label' en 'max' nodig.`); return; }
@@ -42,6 +43,7 @@ function check(quiz) {
       const Q = `${R}, vraag ${k + 1}`;
       id(q.id, Q);
       if (!q.q && !q.e) out.push(`${Q}: de vraag zelf ('q') ontbreekt.`);
+      if (q.play && !q.play.nummer) out.push(`${Q}: 'play' heeft 'nummer' nodig (wat de jury moet afspelen).`);
       if (!q.show) out.push(`${Q}: 'show' (het antwoord op het scherm) ontbreekt.`);
       if (r.kind === 'mc') { if (!Array.isArray(q.opts) || q.opts.length < 2) out.push(`${Q}: 'opts' (de keuzes) ontbreekt.`); else if (!Number.isInteger(q.a) || q.a < 0 || q.a >= q.opts.length) out.push(`${Q}: 'a' moet een getal van 0 tot ${q.opts.length - 1} zijn (0 = A).`); }
       if (r.kind === 'tf' && typeof q.a !== 'boolean') out.push(`${Q}: 'a' moet true of false zijn.`);
@@ -67,10 +69,18 @@ $('open').onsubmit = async e => {
   e.preventDefault(); $('openmsg').textContent = 'Even geduld…';
   try {
     const quiz = await unlock(window.KQ_KEY, $('pin').value);
-    pin = $('pin').value; $('txt').value = JSON.stringify(quiz, null, 2); $('open').hidden = true; $('edit').hidden = false; report();
+    pin = $('pin').value; $('txt').value = JSON.stringify(quiz, null, 2); $('open').hidden = true; $('edit').hidden = $('druk').hidden = false; report();
   } catch (err) { $('openmsg').textContent = 'Die pincode klopt niet.'; }
 };
 $('txt').oninput = report;
+/* On paper: built only now, and only on this device. */
+$('druk').onsubmit = async e => {
+  e.preventDefault();
+  const quiz = report(); if (!quiz) { $('check').scrollIntoView(); return; }
+  $('papier').innerHTML = window.kqDruk(quiz, Math.min(12, Math.max(1, Math.round(Number($('teams').value)) || 4)));
+  await document.fonts?.ready; window.print();
+};
+if (location.hash === '#afdrukken') $('waarom').hidden = false;
 $('edit').onsubmit = async e => {
   e.preventDefault();
   const quiz = report(); if (!quiz) { $('check').scrollIntoView(); return; }

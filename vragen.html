@@ -5,11 +5,52 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Nieuwjaarsquiz: vragen beheren</title>
 <meta name="robots" content="noindex">
-<link rel="stylesheet" href="css/quiz.css?v=3">
+<link rel="stylesheet" href="css/quiz.css?v=4">
 <style>
 textarea{width:100%;min-height:60vh;font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;color:var(--ink);background:#fff;border:2px solid var(--line);padding:12px}
 label{font-weight:800}
 li{margin-top:4px}
+#papier{display:none}
+@page{size:A4;margin:14mm}
+@media print{
+html,body{background:#fff!important;color:#000}
+main{display:none!important}
+#papier{display:block;font:11.5pt/1.32 Jost,sans-serif;color:#000}
+#papier h1{font-size:24pt;line-height:1.1}
+#papier h2{font-size:17pt;line-height:1.15;margin:0;break-after:avoid}
+#papier h3{font-size:12pt;margin:0 0 1mm}
+#papier p{margin:0}
+#papier .blad{break-after:page}
+#papier .blad:last-child{break-after:auto}
+#papier .r{margin:1.5mm 0 3mm;break-after:avoid}
+#papier .ronde{margin-top:8mm}
+#papier ol,#papier ul{list-style:none;margin:0;padding:0}
+#papier li{margin:0 0 2.6mm;break-inside:avoid}
+#papier .rsv .v,#papier .rsv .k{color:#444}
+#papier .em{font-size:15pt}
+#papier .k span{margin-right:4mm;display:inline-block}
+#papier .goed{font-weight:700;text-decoration:underline}
+#papier .a{font-weight:700}
+#papier .mz{border-left:1mm solid #000;padding-left:2mm;margin:.6mm 0}
+#papier .s{display:block;flex:1;border-bottom:.3mm solid #000;height:7mm}
+#papier .team{display:flex;gap:3mm;align-items:flex-end;font-size:14pt;font-weight:700;margin:2mm 0 5mm}
+#papier .kaartjes{display:grid;grid-template-columns:repeat(3,1fr)}
+#papier .kaartje{border:.3mm dashed #000;padding:4mm;font-size:13pt;break-inside:avoid}
+#papier .vakken{columns:3;column-gap:8mm;font-size:11.5pt}
+#papier .vak{break-inside:avoid;margin-bottom:5mm}
+#papier .vak p{display:flex;gap:3.4mm;align-items:flex-end;min-height:6.3mm}
+#papier .vak p b{min-width:5mm}
+#papier .vak .s{height:6mm}
+#papier .vak .j{margin-top:1.2mm;font-size:9.5pt}
+#papier .fv{margin-top:7mm;break-inside:avoid}
+#papier .fv .v{font-size:14pt;font-weight:600}
+#papier .fv .s{height:10mm}
+#papier table{width:100%;border-collapse:collapse}
+#papier th,#papier td{border:.3mm solid #000;text-align:center;height:12mm;min-width:11mm}
+#papier th:first-child{width:48mm}
+#papier th small{font-weight:500;font-size:8pt}
+#papier .leg{columns:2;margin-top:5mm}
+}
 </style>
 </head>
 <body>
@@ -17,12 +58,22 @@ li{margin-top:4px}
   <form class="card stack" id="open">
     <h2>Vragen beheren</h2>
     <p class="muted">Alles gebeurt op dit toestel. Er wordt niets doorgestuurd.</p>
+    <p id="waarom" hidden>Vul je pincode in om de quiz af te drukken.</p>
     <label for="pin">Pincode van de quizmaster</label>
     <input id="pin" type="password" autocomplete="off" required>
     <button class="btn wide" type="submit">Vragen openen</button>
     <p class="bad" id="openmsg" role="alert"></p>
   </form>
+  <form class="card stack" id="druk" hidden>
+    <h2>Quiz op papier</h2>
+    <p>Valt het internet uit, dan speel je hiermee gewoon verder. Je krijgt alle vragen met de antwoorden, de woordkaartjes, een antwoordblad en een vriendenblad per team en een scoreblad.</p>
+    <label for="teams">Aantal teams</label>
+    <input id="teams" type="number" min="1" max="12" value="4" inputmode="numeric">
+    <button class="btn gold wide" type="submit">Afdrukken of bewaren als pdf</button>
+    <p class="note">Doe dit vóór het feest. Kies “Bewaren als pdf” om de quiz op je gsm of laptop te zetten. Laat de bladen niet rondslingeren: alle antwoorden staan erop.</p>
+  </form>
   <form class="card stack" id="edit" hidden>
+    <h2>Vragen aanpassen</h2>
     <label for="txt">Vragen (JSON)</label>
     <textarea id="txt" spellcheck="false"></textarea>
     <div id="check" role="status"></div>
@@ -32,7 +83,9 @@ li{margin-top:4px}
     <p class="note">Zet het gedownloade bestand op GitHub in de map <b>js</b>, over het oude <b>vragen.js</b>. Bewaar de leesbare tekst hierboven nooit op GitHub: daar staan de antwoorden in.</p>
   </form>
 </main>
-<script src="js/vragen.js?v=3"></script>
-<script src="js/beheer.js?v=3"></script>
+<div id="papier"></div>
+<script src="js/vragen.js?v=4"></script>
+<script src="js/afdruk.js?v=4"></script>
+<script src="js/beheer.js?v=4"></script>
 </body>
 </html>

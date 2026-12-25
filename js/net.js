@@ -542,7 +542,7 @@ const DEMO_MODE = params.has('oefen');
 const SLOT = /^[1-9]$/.test(params.get('slot') || '') ? params.get('slot') : '';
 let roleHost = null;
 const DEMO = {v: 1, title: 'Oefenquiz', rounds: [
-  {id: 'd1', n: 1, title: 'Oefenronde', emoji: '🥂', kind: 'mc', format: 'Meerkeuze', desc: 'Kies telkens A, B, C of D.', points: 1, joker: true, questions: [
+  {id: 'd1', n: 1, title: 'Oefenronde', emoji: '🥂', kind: 'mc', format: 'Meerkeuze', desc: 'Kies telkens A, B, C of D.', points: 1, joker: true, uur: 2, questions: [
     {id: 'd1q1', q: 'Hoeveel letters telt de naam van de laatste maand van het jaar?', opts: ['6', '8', '10', '12'], a: 1, show: 'B · 8'},
     {id: 'd1q2', q: 'Welke drank ontkurken veel mensen met een knal om middernacht?', opts: ['Melk', 'Thee', 'Champagne', 'Appelsap'], a: 2, show: 'C · Champagne'},
     {id: 'd1q3', q: 'Op welke datum valt Driekoningen?', opts: ['25 december', '1 januari', '6 januari', '2 februari'], a: 2, show: 'C · 6 januari', res: true}]},
@@ -551,11 +551,12 @@ const DEMO = {v: 1, title: 'Oefenquiz', rounds: [
     {id: 'd2q2', q: 'Nieuwjaar valt elk jaar op dezelfde weekdag.', a: false, show: 'Niet waar'}]},
   {id: 'd3', n: 3, title: 'Open vragen', emoji: '🎩', theme: 'theater', kind: 'open', format: 'Open vraag', desc: 'Typ je antwoord.', points: 1, joker: true, questions: [
     {id: 'd3q1', q: 'Hoe heet de eerste maand van het jaar?', show: 'Januari', acc: ['januari', 'jan']},
-    {id: 'd3q2', e: '🌃💥✨', hint: 'Wat zie je om middernacht?', show: 'Vuurwerk', acc: ['vuurwerk', 'het vuurwerk', 'fireworks']}]},
+    {id: 'd3q2', e: '🌃💥✨', hint: 'Wat zie je om middernacht?', show: 'Vuurwerk', acc: ['vuurwerk', 'het vuurwerk', 'fireworks']},
+    {id: 'd3q3', q: 'Welk lied hoor je?', show: 'Happy birthday', acc: ['happy birthday', 'happy birthday to you', 'gelukkige verjaardag', 'lang zal hij leven'], play: {nummer: 'Happy birthday to you', van: 'Speel het begin, zonder te zingen.', zonder: 'Welk Engels lied zing je bij een verjaardagstaart?'}, res: true}]},
   {id: 'd4', n: 4, title: 'Doe-ronde', emoji: '⏱️', theme: 'disco', kind: 'act', format: 'Doe-ronde', desc: 'Eén speler per team, 60 seconden.', joker: false,
     items: [{id: 'g1', label: 'Koekje op je hoofd', max: 3}],
     stages: [{id: 'g1', type: 'game', label: 'Spel 1', e: '🍪', title: 'Koekje op je hoofd', desc: 'Leg een koekje op je voorhoofd en krijg het in je mond, zonder handen.', need: 'Koekjes'}]},
-  {id: 'd5', n: 5, title: 'Vriendenronde', emoji: '🙌', kind: 'fam', format: 'Wie schreef dit?', desc: 'Welk team schreef dit antwoord? Juist geraden: 1 punt. Raadt niemand jullie antwoord, dan krijgen jullie 2 bonuspunten.', points: 1, joker: false, questions: [],
+  {id: 'd5', n: 5, title: 'Vriendenronde', emoji: '🙌', kind: 'fam', format: 'Wie schreef dit?', desc: 'Welk team schreef dit antwoord? Juist geraden: 1 punt. Raadt niemand jullie antwoord, dan krijgen jullie 2 bonuspunten.', points: 1, joker: false, uur: 2, questions: [],
     prompts: [{id: 'f1', q: 'Wat was ons beste weekend tot nu toe?'}, {id: 'f2', q: 'Welk liedje past het best bij onze weekends?'}]},
   {id: 'dt', n: 6, title: 'Schiftingsvraag', emoji: '🏆', kind: 'tie', format: 'Finale', desc: 'Eén getal. Wie het dichtst zit, wint bij gelijke stand.', joker: false, questions: [
     {id: 'dtq', q: 'Hoeveel dagen tellen december, januari en februari samen (geen schrikkeljaar)?', num: 90, show: '90 dagen'}]}]};

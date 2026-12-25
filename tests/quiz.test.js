@@ -14,7 +14,7 @@ describe('quiz in de browser', {concurrency: 8}, () => {
     await a.p.fill('#fam-f1', 'sokken'); await a.p.fill('#fam-f2', 'spruitjes'); await a.p.click('[data-form=fam] button');
     await b.p.fill('#fam-f1', 'een zeef'); await b.p.click('[data-form=fam] button'); await sleep(500);
     const tv = await w.open(h.c, '?oefen#tv');
-    const answers = {d1: ['1', '2', '2'], d2: ['1', '0'], d3: ['januari', 'vuurwerk']};
+    const answers = {d1: ['1', '2', '2'], d2: ['1', '0'], d3: ['januari', 'vuurwerk', 'happy birthday']};
     for (const r of Object.keys(answers)) {
       await start(h.p, r);
       for (let i = 0; i < answers[r].length; i++) {
@@ -24,9 +24,9 @@ describe('quiz in de browser', {concurrency: 8}, () => {
       }
       await act(h.p, 'reveal');
     }
-    assert.equal(await totals(h.p), '7,0');
+    assert.equal(await totals(h.p), '8,0');
     await start(h.p, 'd4', false); await h.p.click('.steprow [data-act=act][data-v="2"] >> nth=1'); await sleep(900);
-    assert.equal(await totals(h.p), '7,2');
+    assert.equal(await totals(h.p), '8,2');
     await start(h.p, 'd5', false); await sleep(700); await h.p.click('.ctrl [data-act=open]'); await sleep(400);
     assert.match(await text(tv), /Welk team schreef dit/);
     await start(h.p, 'dt', false); await sleep(3600); await h.p.click('.ctrl [data-act=open]'); await sleep(300);
